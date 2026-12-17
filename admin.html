@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DARKCARDX — Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crimson: '#dc2626',
+            crimsonDark: '#b91c1c',
+            crimsonLight: '#fee2e2',
+            surface: '#0a0a0a',
+            card: '#111111',
+            cardAlt: '#1a1a1a'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0a0a0a;
+      color: #f9fafb;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #111111; }
+    ::-webkit-scrollbar-thumb { background: #333333; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #dc2626; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0a0a0a] text-gray-100 selection:bg-[#dc2626] selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-xl border border-red-500/40 bg-[#1a1a1a] px-4 py-3 text-sm font-medium text-white shadow-2xl transition-all"></div>
+
+  <!-- LOGIN / DEMO SCREEN -->
+  <div id="login-screen" class="flex min-h-screen items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-[#111111] p-6 sm:p-8 shadow-2xl">
+      <div class="mb-6 flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#dc2626]/15 border border-[#dc2626]/40 text-[#dc2626] font-extrabold text-xl">
+          DC
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-white">DARKCARDX Admin</h1>
+          <p class="text-xs text-gray-400">UPI Checkout, Orders & Card Plans Control</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="mb-1.5 block text-xs font-medium text-gray-300">Admin Email</label>
+          <input id="login-email" type="email" required placeholder="admin@darkcardx.com"
+            class="w-full rounded-xl border border-white/10 bg-[#1a1a1a] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-[#dc2626] focus:outline-none" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs font-medium text-gray-300">Password</label>
+          <input id="login-password" type="password" required placeholder="••••••••"
+            class="w-full rounded-xl border border-white/10 bg-[#1a1a1a] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-[#dc2626] focus:outline-none" />
+        </div>
+        <button type="submit"
+          class="w-full rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] px-4 py-2.5 text-sm font-semibold text-white transition">
+          Sign In to Admin Panel
+        </button>
+      </form>
+
+      <div class="my-5 flex items-center gap-3">
+        <div class="h-px flex-1 bg-white/10"></div>
+        <span class="text-xs text-gray-500">OR</span>
+        <div class="h-px flex-1 bg-white/10"></div>
+      </div>
+
+      <button id="demo-bypass-btn" type="button"
+        class="w-full rounded-xl border border-[#dc2626]/50 bg-[#dc2626]/10 hover:bg-[#dc2626]/20 px-4 py-2.5 text-sm font-semibold text-[#fee2e2] transition">
+        Demo Mode / Preview Bypass
+      </button>
+      <p class="mt-3 text-center text-[11px] text-gray-500">
+        Demo mode uses local preview data. Add your Firebase config at the bottom for live sync.
+      </p>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN SHELL -->
+  <div id="admin-shell" class="hidden min-h-screen flex-col md:flex-row pb-20 md:pb-0">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:w-64 md:flex-col md:border-r md:border-white/10 md:bg-[#111111] p-4 justify-between">
+      <div>
+        <div class="mb-8 flex items-center gap-3 px-2">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#dc2626] text-white font-extrabold">
+            DC
+          </div>
+          <div>
+            <div class="text-sm font-bold tracking-wide text-white">DARKCARDX</div>
+            <div id="mode-badge" class="text-[11px] text-red-300">Demo Mode</div>
+          </div>
+        </div>
+
+        <nav class="space-y-1.5">
+          <button data-tab="overview" class="nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-left transition">
+            <span>Overview</span>
+          </button>
+          <button data-tab="upi-qr" class="nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-left transition">
+            <span>UPI & QR Settings</span>
+          </button>
+          <button data-tab="orders" class="nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-left transition">
+            <span>Orders</span>
+          </button>
+          <button data-tab="plans" class="nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-left transition">
+            <span>Card Plans</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="border-t border-white/10 pt-4 space-y-2">
+        <div id="user-email-display" class="truncate px-2 text-xs text-gray-400">demo@darkcardx.local</div>
+        <button id="logout-btn" type="button"
+          class="w-full rounded-xl border border-white/10 bg-[#1a1a1a] hover:bg-red-950/50 px-3.5 py-2 text-xs font-semibold text-gray-200 transition">
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Mobile/Compact Header -->
+      <header class="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#111111]/95 backdrop-blur px-4 py-3 md:px-8">
+        <div class="flex items-center gap-2.5">
+          <span class="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#dc2626] text-xs font-extrabold text-white">DC</span>
+          <h2 id="page-title" class="text-base sm:text-lg font-bold text-white">Overview</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="header-mode-pill" class="rounded-full bg-[#dc2626]/15 border border-[#dc2626]/40 px-2.5 py-1 text-[11px] font-medium text-[#fee2e2]">
+            Demo Mode
+          </span>
+          <button id="mobile-logout-btn" type="button" class="md:hidden rounded-lg border border-white/10 bg-[#1a1a1a] px-2.5 py-1 text-xs text-gray-300">
+            Exit
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 md:p-8 max-w-6xl w-full mx-auto space-y-6">
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-2xl border border-white/10 bg-[#111111] p-5">
+              <div class="text-xs text-gray-400">Active UPI ID</div>
+              <div id="stat-upi" class="mt-2 truncate text-base font-bold text-white">—</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-[#111111] p-5">
+              <div class="text-xs text-gray-400">Pending Orders</div>
+              <div id="stat-pending" class="mt-2 text-2xl font-bold text-amber-400">0</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-[#111111] p-5">
+              <div class="text-xs text-gray-400">Approved Revenue</div>
+              <div id="stat-revenue" class="mt-2 text-2xl font-bold text-emerald-400">₹0</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-[#111111] p-5">
+              <div class="text-xs text-gray-400">Active Card Plans</div>
+              <div id="stat-plans" class="mt-2 text-2xl font-bold text-[#dc2626]">0</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6">
+            <h3 class="text-sm font-semibold text-white mb-2">Quick Setup Checklist for GitHub & Vercel</h3>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-gray-300">
+              <li>Save this file as <code class="rounded bg-[#1a1a1a] px-1.5 py-0.5 text-red-300">admin.html</code> in your <code class="rounded bg-[#1a1a1a] px-1.5 py-0.5 text-red-300">Darkcardxweb</code> repository.</li>
+              <li>Update <code class="rounded bg-[#1a1a1a] px-1.5 py-0.5 text-red-300">firebaseConfig</code> at the bottom of this file for live database persistence.</li>
+              <li>Go to <strong>UPI & QR Settings</strong>, save your UPI ID / QR image, and copy the <strong>Integration Snippet</strong> into <code class="rounded bg-[#1a1a1a] px-1.5 py-0.5 text-red-300">index.html</code>.</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- TAB 2: UPI & QR SETTINGS -->
+        <section id="tab-upi-qr" class="tab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Form -->
+            <form id="upi-form" class="rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6 space-y-4">
+              <h3 class="text-base font-bold text-white">Update UPI & QR Details</h3>
+
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-gray-300">Merchant / Display Name</label>
+                <input id="upi-payee" type="text" required placeholder="DARKCARDX"
+                  class="w-full rounded-xl border border-white/10 bg-[#1a1a1a] px-3.5 py-2.5 text-sm text-white focus:border-[#dc2626] focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-gray-300">UPI ID</label>
+                <input id="upi-id" type="text" required placeholder="darkcardx@upi"
+                  class="w-full rounded-xl border border-white/10 bg-[#1a1a1a] px-3.5 py-2.5 text-sm text-white focus:border-[#dc2626] focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-gray-300">Custom QR Image URL or Base64 (Optional)</label>
+                <input id="qr-image-url" type="text" placeholder="https://... or data:image/png;base64,..."
+                  class="w-full rounded-xl border border-white/10 bg-[#1a1a1a] px-3.5 py-2.5 text-sm text-white focus:border-[#dc2626] focus:outline-none" />
+                <p class="mt-1 text-[11px] text-gray-400">If left empty, a QR code is auto-generated from the UPI ID above.</p>
+              </div>
+
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-gray-300">Or Upload QR Image File</label>
+                <input id="qr-file-input" type="file" accept="image/*"
+                  class="block w-full text-xs text-gray-400 file:mr-3 file:rounded-lg file:border-0 file:bg-[#1a1a1a] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-[#262626]" />
+              </div>
+
+              <button type="submit"
+                class="w-full rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] px-4 py-2.5 text-sm font-semibold text-white transition">
+                Save UPI & QR Settings
+              </button>
+            </form>
+
+            <!-- Live Preview -->
+            <div class="rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6 flex flex-col items-center justify-center text-center space-y-4">
+              <div class="text-xs font-semibold uppercase tracking-wider text-gray-400">Live Checkout QR Preview</div>
+              <div class="rounded-2xl bg-white p-4 shadow-lg">
+                <img id="qr-custom-img" src="" alt="Custom QR" class="hidden h-44 w-44 object-contain" />
+                <div id="qr-generated-box" class="flex items-center justify-center"></div>
+              </div>
+              <div>
+                <div id="preview-payee" class="text-sm font-bold text-white">DARKCARDX</div>
+                <div id="preview-upi" class="text-xs font-mono text-red-300 mt-0.5">darkcardx@upi</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible Integration Snippet -->
+          <div class="rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6">
+            <button id="toggle-snippet-btn" type="button"
+              class="flex w-full items-center justify-between text-left text-sm font-bold text-white">
+              <span>Integration Snippet for index.html</span>
+              <span id="snippet-arrow" class="text-xs text-[#dc2626]">Show Code ▼</span>
+            </button>
+
+            <div id="snippet-container" class="hidden mt-4 space-y-3">
+              <p class="text-xs text-gray-400">
+                Add this snippet inside your <code class="text-red-300">index.html</code> where your checkout QR/UPI is displayed (and replace the placeholder Firebase config if using Firebase):
+              </p>
+              <pre id="integration-code" class="overflow-x-auto rounded-xl border border-white/10 bg-[#0a0a0a] p-4 text-xs text-gray-200 leading-relaxed"></pre>
+              <button id="copy-snippet-btn" type="button"
+                class="rounded-xl border border-white/15 bg-[#1a1a1a] hover:bg-[#262626] px-4 py-2 text-xs font-semibold text-white transition">
+                Copy Snippet
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: ORDERS -->
+        <section id="tab-orders" class="tab-panel hidden space-y-4">
+          <div class="flex flex-col sm:flex-row gap-3 justify-between">
+            <input id="order-search" type="text" placeholder="Search customer, email, or UTR..."
+              class="w-full sm:w-72 rounded-xl border border-white/10 bg-[#111111] px-3.5 py-2 text-sm text-white placeholder-gray-500 focus:border-[#dc2626] focus:outline-none" />
+            <div class="flex gap-2">
+              <button data-filter="all" class="filter-btn rounded-xl bg-[#dc2626] px-3.5 py-2 text-xs font-semibold text-white">All</button>
+              <button data-filter="pending" class="filter-btn rounded-xl border border-white/10 bg-[#111111] px-3.5 py-2 text-xs font-semibold text-gray-300">Pending</button>
+              <button data-filter="approved" class="filter-btn rounded-xl border border-white/10 bg-[#111111] px-3.5 py-2 text-xs font-semibold text-gray-300">Approved</button>
+              <button data-filter="rejected" class="filter-btn rounded-xl border border-white/10 bg-[#111111] px-3.5 py-2 text-xs font-semibold text-gray-300">Rejected</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-white/10 bg-[#111111]">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="border-b border-white/10 bg-[#1a1a1a] text-xs uppercase text-gray-400">
+                <tr>
+                  <th class="px-4 py-3">Customer</th>
+                  <th class="px-4 py-3">Plan</th>
+                  <th class="px-4 py-3">Amount</th>
+                  <th class="px-4 py-3">UTR / Ref</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody" class="divide-y divide-white/10"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: CARD PLANS -->
+        <section id="tab-plans" class="tab-panel hidden space-y-6">
+          <form id="plan-form" class="rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-gray-300">Card Name</label>
+              <input id="plan-name" type="text" required placeholder="Crimson Black"
+                class="w-full rounded-xl border border-white/10 bg-[#1a1a1a] px-3.5 py-2 text-sm text-white focus:border-[#dc2626] focus:outline-none" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-gray-300">Price (₹)</label>
+              <input id="plan-price" type="number" min="1" required placeholder="499"
+                class="w-full rounded-xl border border-white/10 bg-[#1a1a1a] px-3.5 py-2 text-sm text-white focus:border-[#dc2626] focus:outline-none" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-gray-300">Tagline / Perk</label>
+              <input id="plan-perk" type="text" required placeholder="Instant Virtual Issue"
+                class="w-full rounded-xl border border-white/10 bg-[#1a1a1a] px-3.5 py-2 text-sm text-white focus:border-[#dc2626] focus:outline-none" />
+            </div>
+            <button type="submit"
+              class="rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] px-4 py-2 text-sm font-semibold text-white transition">
+              Add Card Plan
+            </button>
+          </form>
+
+          <div id="plans-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 flex md:hidden border-t border-white/10 bg-[#111111]/95 backdrop-blur">
+      <button data-tab="overview" class="mobile-nav-btn flex-1 py-2.5 text-[11px] font-semibold text-center">Overview</button>
+      <button data-tab="upi-qr" class="mobile-nav-btn flex-1 py-2.5 text-[11px] font-semibold text-center">UPI & QR</button>
+      <button data-tab="orders" class="mobile-nav-btn flex-1 py-2.5 text-[11px] font-semibold text-center">Orders</button>
+      <button data-tab="plans" class="mobile-nav-btn flex-1 py-2.5 text-[11px] font-semibold text-center">Plans</button>
+    </nav>
+  </div>
+
+  <!-- FIREBASE + APPLICATION LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      getDocs,
+      addDoc,
+      updateDoc,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Replace with your real Firebase config when moving to live production
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const hasRealFirebase =
+      firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
+
+    let auth = null;
+    let db = null;
+    let isLiveMode = false;
+
+    if (hasRealFirebase) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        isLiveMode = true;
+      } catch (err) {
+        console.warn("Firebase init fallback to Demo Mode:", err);
+      }
+    }
+
+    const STORAGE_KEY = "darkcardx_admin_demo_v1";
+
+    const defaultState = {
+      upiSettings: {
+        payeeName: "DARKCARDX",
+        upiId: "darkcardx@upi",
+        qrImageUrl: ""
+      },
+      orders: [
+        { id: "ord-1", customer: "Aarav Sharma", email: "aarav@example.com", plan: "Crimson Pro", amount: 999, utr: "419283746501", status: "pending" },
+        { id: "ord-2", customer: "Riya Verma", email: "riya@example.com", plan: "Starter Card", amount: 299, utr: "419283746599", status: "approved" },
+        {
