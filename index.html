@@ -1024,7 +1024,13 @@
                 { id: 28, bank: "BNP Paribas", network: "VISA", filterKey: "VISA", rating: 4.8, balance: "$2,450", holder: "Camille Laurent", type: "Credit", expiry: "06/2029", last4: "5896", price: 8399, theme: "theme-purple", darkText: false },
                 { id: 29, bank: "UBS", network: "MASTERCARD", filterKey: "MASTER", rating: 5.0, balance: "$4,500", holder: "Julian Meyer", type: "Credit", expiry: "12/2030", last4: "3128", price: 13999, theme: "theme-black", darkText: false },
                 { id: 30, bank: "Emirates NBD", network: "VISA", filterKey: "VISA", rating: 5.0, balance: "$4,800", holder: "Tariq Al-Mansoor", type: "Credit", expiry: "12/2030", last4: "9991", price: 14999, theme: "theme-gold", darkText: true }
-            ];
+            ];            try {
+                var savedCards = JSON.parse(localStorage.getItem("darkcardx_cards_v1") || "null");
+                if (Array.isArray(savedCards) && savedCards.length > 0) {
+                    CARDS = savedCards;
+                }
+            } catch (e) {}
+            
                  
             ;
 
