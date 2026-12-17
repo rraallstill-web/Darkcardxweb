@@ -259,5 +259,626 @@
                         <input type="text" id="fType" value="Credit">
                     </div>
                 </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label>Network</label>
+                        <select id="fNetwork" onchange="syncFilterKey()">
+                            <option value="VISA">VISA</option>
+                            <option value="MASTERCARD">MASTERCARD</option>
+                            <option value="RUPAY">RUPAY</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Filter Key</label>
+                        <select id="fFilterKey">
+                            <option value="VISA">VISA</option>
+                            <option value="MASTER">MASTER</option>
+                            <option value="RUPAY">RUPAY</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label>Balance</label>
+                        <input type="text" id="fBalance" placeholder="e.g. $2,500">
+                    </div>
+                    <div class="field">
+                        <label>Price (INR)</label>
+                        <input type="number" id="fPrice" placeholder="e.g. 7499">
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label>Cardholder Name</label>
+                        <input type="text" id="fHolder" placeholder="e.g. Emily Davis">
+                    </div>
+                    <div class="field">
+                        <label>Rating (1 - 5)</label>
+                        <input type="number" step="0.1" min="1" max="5" id="fRating" value="4.9">
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label>Expiry (MM/YYYY)</label>
+                        <input type="text" id="fExpiry" value="12/2029">
+                    </div>
+                    <div class="field">
+                        <label>Last 4 Digits</label>
+                        <input type="text" maxlength="4" id="fLast4" placeholder="3914">
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label>Theme</label>
+                        <select id="fTheme">
+                            <option value="theme-gold">theme-gold</option>
+                            <option value="theme-navy">theme-navy</option>
+                            <option value="theme-midnight">theme-midnight</option>
+                            <option value="theme-black">theme-black</option>
+                            <option value="theme-crimson">theme-crimson</option>
+                            <option value="theme-emerald">theme-emerald</option>
+                            <option value="theme-indigo">theme-indigo</option>
+                            <option value="theme-purple">theme-purple</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Dark Text?</label>
+                        <select id="fDarkText">
+                            <option value="false">false (White text)</option>
+                            <option value="true">true (Dark text)</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:6px;">
+                    <button class="btn btn-red" style="flex:1" onclick="saveCard()">Save Card</button>
+                    <button class="btn btn-light" onclick="resetForm()">Clear</button>
+                </div>
+            </div>
 
-                
+            <div class="card-box">
+                <div class="toolbar">
+                    <h3 style="margin:0">Active Cards (<span id="cardTotal">0</span>)</h3>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <input type="text" id="searchInput" placeholder="Search bank or holder..." style="width:180px; padding:7px 11px; font-size:12px;" oninput="renderCardsTable()">
+                        <button class="btn btn-light btn-sm" onclick="restoreDefaultCards()">Reset 30 Default</button>
+                    </div>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="list-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Bank / Holder</th>
+                                <th>Network</th>
+                                <th>Balance</th>
+                                <th>Price</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cardsTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: QR & UPI SETTINGS -->
+        <div id="sectionQr" class="grid-2 hidden">
+            <div class="card-box">
+                <h3>Change Checkout QR & UPI</h3>
+                <div class="field">
+                    <label>Payee / Merchant Name</label>
+                    <input type="text" id="qPayee" placeholder="e.g. DARKCARDX">
+                </div>
+                <div class="field">
+                    <label>UPI ID</label>
+                    <input type="text" id="qUpi" placeholder="e.g. merchant@upi">
+                </div>
+                <div class="field">
+                    <label>Upload QR Image File</label>
+                    <input type="file" id="qFile" accept="image/*" onchange="handleQrFile(event)">
+                </div>
+                <div class="field">
+                    <label>Or QR Image URL / Path (e.g. qr.png or https://...)</label>
+                    <input type="text" id="qUrl" placeholder="Paste image link or filename" oninput="previewQrFromInput()">
+                </div>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button class="btn btn-red" style="flex:1" onclick="saveQrSettings()">Save QR & UPI</button>
+                    <button class="btn btn-light" onclick="resetQrSettings()">Reset</button>
+                </div>
+            </div>
+
+            <div class="card-box">
+                <h3>Live QR Preview</h3>
+                <div class="qr-preview-box">
+                    <div id="previewPayee" style="font-weight:800; font-size:14px;">DARKCARDX</div>
+                    <div id="previewUpi" style="font-size:12px; color:var(--muted); margin-top:2px;">-</div>
+                    <img id="qrPreviewImg" src="" alt="QR Preview">
+                    <div style="font-size:11px; color:var(--muted);">
+                        Saved in browser <code>localStorage</code> under <code>darkcardx_payment_v1</code>.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: EXPORT -->
+        <div id="sectionExport" class="card-box hidden">
+            <div class="toolbar">
+                <h3 style="margin:0">Copy-Ready <code>CARDS</code> Array for <code>index.html</code></h3>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-dark btn-sm" onclick="copyExportCode()">Copy Code</button>
+                    <button class="btn btn-green btn-sm" onclick="downloadCardsJs()">Download .txt</button>
+                </div>
+            </div>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+                If you add or edit cards in this browser, they already save to <code>localStorage</code> for your device. To make changes permanent for every visitor on Vercel, copy this block into <code>CARDS = [ ... ];</code> inside <code>index.html</code> and commit to GitHub.
+            </p>
+            <textarea id="exportTextarea" class="code-out" readonly></textarea>
+        </div>
+
+        <!-- TAB 4: ORDERS -->
+        <div id="sectionOrders" class="card-box hidden">
+            <div class="toolbar">
+                <h3 style="margin:0">Saved Orders (<span id="orderTotal">0</span>)</h3>
+                <button class="btn btn-light btn-sm" onclick="clearOrders()">Clear All Orders</button>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="list-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Card</th>
+                            <th>Amount</th>
+                            <th>UTR</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        var ADMIN_PIN = "2026";
+        var STORAGE_CARDS_KEY = "darkcardx_cards_v1";
+        var STORAGE_ORDERS_KEY = "orders";
+        var STORAGE_PAYMENT_KEY = "darkcardx_payment_v1";
+
+        var DEFAULT_PAYMENT = {
+            payee: "DARKCARDX",
+            upiId: "darkcardx@upi",
+            qrImage: ""
+        };
+
+        var DEFAULT_CARDS = [
+            { id: 1, bank: "Bank of America", network: "MASTERCARD", filterKey: "MASTER", rating: 4.9, balance: "$1,200", holder: "James Wilson", type: "Credit", expiry: "01/2029", last4: "8110", price: 3499, theme: "theme-gold", darkText: true },
+            { id: 2, bank: "Citibank", network: "MASTERCARD", filterKey: "MASTER", rating: 4.8, balance: "$1,800", holder: "Sarah Johnson", type: "Credit", expiry: "11/2027", last4: "2004", price: 5999, theme: "theme-navy", darkText: false },
+            { id: 3, bank: "Chase Sapphire", network: "VISA", filterKey: "VISA", rating: 5.0, balance: "$3,500", holder: "Emily Davis", type: "Credit", expiry: "12/2029", last4: "3914", price: 12000, theme: "theme-midnight", darkText: false },
+            { id: 4, bank: "HSBC UK", network: "MASTERCARD", filterKey: "MASTER", rating: 4.9, balance: "$2,100", holder: "Oliver Bennett", type: "Credit", expiry: "02/2029", last4: "8192", price: 6699, theme: "theme-black", darkText: false },
+            { id: 5, bank: "Barclays", network: "MASTERCARD", filterKey: "MASTER", rating: 4.8, balance: "$2,900", holder: "Charlotte Reed", type: "Credit", expiry: "12/2028", last4: "6890", price: 11299, theme: "theme-navy", darkText: false },
+            { id: 6, bank: "Capital One", network: "VISA", filterKey: "VISA", rating: 5.0, balance: "$4,200", holder: "Michael Turner", type: "Credit", expiry: "06/2030", last4: "1179", price: 13500, theme: "theme-black", darkText: false },
+            { id: 7, bank: "Wells Fargo", network: "MASTERCARD", filterKey: "MASTER", rating: 4.9, balance: "$2,400", holder: "Olivia Parker", type: "Credit", expiry: "10/2029", last4: "6302", price: 9499, theme: "theme-gold", darkText: true },
+            { id: 8, bank: "TD Bank", network: "MASTERCARD", filterKey: "MASTER", rating: 4.8, balance: "$2,750", holder: "Liam Bennett", type: "Credit", expiry: "11/2029", last4: "5014", price: 10899, theme: "theme-black", darkText: false },
+            { id: 9, bank: "American Express", network: "MASTERCARD", filterKey: "MASTER", rating: 4.9, balance: "$3,100", holder: "Sophia Brooks", type: "Credit", expiry: "11/2029", last4: "5508", price: 8699, theme: "theme-gold", darkText: true },
+            { id: 10, bank: "Lloyds Bank", network: "VISA", filterKey: "VISA", rating: 4.7, balance: "$1,450", holder: "Henry Clarke", type: "Credit", expiry: "05/2028", last4: "4419", price: 4299, theme: "theme-emerald", darkText: false },
+            { id: 11, bank: "NatWest", network: "MASTERCARD", filterKey: "MASTER", rating: 4.7, balance: "$1,600", holder: "Grace Hughes", type: "Credit", expiry: "08/2028", last4: "7321", price: 4899, theme: "theme-purple", darkText: false },
+            { id: 12, bank: "DBS Singapore", network: "VISA", filterKey: "VISA", rating: 4.9, balance: "$2,300", holder: "Lucas Tan", type: "Credit", expiry: "09/2029", last4: "4823", price: 8299, theme: "theme-crimson", darkText: false },
+            { id: 13, bank: "OCBC Bank", network: "MASTERCARD", filterKey: "MASTER", rating: 4.8, balance: "$1,950", holder: "Chloe Lim", type: "Credit", expiry: "04/2029", last4: "6184", price: 6399, theme: "theme-indigo", darkText: false },
+            { id: 14, bank: "UOB", network: "VISA", filterKey: "VISA", rating: 4.8, balance: "$2,200", holder: "Ethan Ng", type: "Credit", expiry: "07/2029", last4: "9053", price: 7499, theme: "theme-navy", darkText: false },
+            { id: 15, bank: "Standard Chartered", network: "VISA", filterKey: "VISA", rating: 4.8, balance: "$2,050", holder: "Hannah Scott", type: "Credit", expiry: "09/2028", last4: "5307", price: 7999, theme: "theme-emerald", darkText: false },
+            { id: 16, bank: "Revolut", network: "MASTERCARD", filterKey: "MASTER", rating: 4.9, balance: "$1,750", holder: "Noah Adams", type: "Credit", expiry: "03/2029", last4: "2948", price: 5499, theme: "theme-midnight", darkText: false },
+            { id: 17, bank: "Wise", network: "VISA", filterKey: "VISA", rating: 4.8, balance: "$1,500", holder: "Mia Foster", type: "Credit", expiry: "06/2028", last4: "8612", price: 4599, theme: "theme-emerald", darkText: false },
+            { id: 18, bank: "Monzo", network: "MASTERCARD", filterKey: "MASTER", rating: 4.7, balance: "$1,150", holder: "Jack Wright", type: "Credit", expiry: "01/2028", last4: "5174", price: 3299, theme: "theme-crimson", darkText: false },
+            { id: 19, bank: "ANZ Bank", network: "VISA", filterKey: "VISA", rating: 4.8, balance: "$2,600", holder: "Zoe Harris", type: "Credit", expiry: "10/2029", last4: "7706", price: 9199, theme: "theme-indigo", darkText: false },
+            { id: 20, bank: "Commonwealth Bank", network: "MASTERCARD", filterKey: "MASTER", rating: 4.9, balance: "$3,000", holder: "Mason Evans", type: "Credit", expiry: "12/2029", last4: "3489", price: 10999, theme: "theme-gold", darkText: true },
+            { id: 21, bank: "Westpac", network: "VISA", filterKey: "VISA", rating: 4.7, balance: "$1,850", holder: "Ella Robinson", type: "Credit", expiry: "05/2028", last4: "6235", price: 5899, theme: "theme-purple", darkText: false },
+            { id: 22, bank: "NAB", network: "MASTERCARD", filterKey: "MASTER", rating: 4.8, balance: "$2,150", holder: "Leo Walker", type: "Credit", expiry: "08/2029", last4: "1592", price: 6999, theme: "theme-black", darkText: false },
+            { id: 23, bank: "RBC Royal Bank", network: "VISA", filterKey: "VISA", rating: 4.9, balance: "$3,250", holder: "Lily Young", type: "Credit", expiry: "11/2029", last4: "8407", price: 11499, theme: "theme-navy", darkText: false },
+            { id: 24, bank: "Scotiabank", network: "MASTERCARD", filterKey: "MASTER", rating: 4.7, balance: "$1,650", holder: "Owen King", type: "Credit", expiry: "04/2028", last4: "4761", price: 4999, theme: "theme-crimson", darkText: false },
+            { id: 25, bank: "BMO", network: "MASTERCARD", filterKey: "MASTER", rating: 4.8, balance: "$2,250", holder: "Aria Green", type: "Credit", expiry: "07/2029", last4: "9380", price: 7799, theme: "theme-midnight", darkText: false },
+            { id: 26, bank: "CIBC", network: "VISA", filterKey: "VISA", rating: 4.8, balance: "$2,500", holder: "Caleb Baker", type: "Credit", expiry: "09/2028", last4: "2615", price: 8599, theme: "theme-emerald", darkText: false },
+            { id: 27, bank: "Deutsche Bank", network: "MASTERCARD", filterKey: "MASTER", rating: 4.8, balance: "$2,800", holder: "Lukas Weber", type: "Credit", expiry: "02/2029", last4: "7043", price: 9899, theme: "theme-indigo", darkText: false },
+            { id: 28, bank: "BNP Paribas", network: "VISA", filterKey: "VISA", rating: 4.8, balance: "$2,450", holder: "Camille Laurent", type: "Credit", expiry: "06/2029", last4: "5896", price: 8399, theme: "theme-purple", darkText: false },
+            { id: 29, bank: "UBS", network: "MASTERCARD", filterKey: "MASTER", rating: 5.0, balance: "$4,500", holder: "Julian Meyer", type: "Credit", expiry: "12/2030", last4: "3128", price: 13999, theme: "theme-black", darkText: false },
+            { id: 30, bank: "Emirates NBD", network: "VISA", filterKey: "VISA", rating: 5.0, balance: "$4,800", holder: "Tariq Al-Mansoor", type: "Credit", expiry: "12/2030", last4: "9991", price: 14999, theme: "theme-gold", darkText: true }
+        ];
+
+        var tempUploadedQr = "";
+
+        function showToast(msg) {
+            var t = document.getElementById("toast");
+            t.textContent = msg;
+            t.classList.add("show");
+            setTimeout(function() { t.classList.remove("show"); }, 2200);
+        }
+
+        function unlock() {
+            var val = document.getElementById("pinInput").value.trim();
+            if (val === ADMIN_PIN) {
+                sessionStorage.setItem("darkcardx_admin_auth", "1");
+                document.getElementById("lockScreen").classList.add("hidden");
+                document.getElementById("panelScreen").classList.remove("hidden");
+                document.getElementById("lockBtn").classList.remove("hidden");
+                initData();
+            } else {
+                showToast("Wrong PIN");
+            }
+        }
+
+        function logout() {
+            sessionStorage.removeItem("darkcardx_admin_auth");
+            location.reload();
+        }
+
+        function getCards() {
+            try {
+                var raw = localStorage.getItem(STORAGE_CARDS_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_CARDS_KEY, JSON.stringify(DEFAULT_CARDS));
+                    return DEFAULT_CARDS.slice();
+                }
+                var parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : DEFAULT_CARDS.slice();
+            } catch (e) {
+                return DEFAULT_CARDS.slice();
+            }
+        }
+
+        function setCards(list) {
+            localStorage.setItem(STORAGE_CARDS_KEY, JSON.stringify(list));
+            renderCardsTable();
+            buildExportCode();
+        }
+
+        function syncFilterKey() {
+            var net = document.getElementById("fNetwork").value;
+            var fk = document.getElementById("fFilterKey");
+            if (net === "MASTERCARD") fk.value = "MASTER";
+            else fk.value = net;
+        }
+
+        function resetForm() {
+            document.getElementById("editId").value = "";
+            document.getElementById("formTitle").textContent = "Add New International Card";
+            document.getElementById("fBank").value = "";
+            document.getElementById("fType").value = "Credit";
+            document.getElementById("fNetwork").value = "VISA";
+            document.getElementById("fFilterKey").value = "VISA";
+            document.getElementById("fBalance").value = "";
+            document.getElementById("fPrice").value = "";
+            document.getElementById("fHolder").value = "";
+            document.getElementById("fRating").value = "4.9";
+            document.getElementById("fExpiry").value = "12/2029";
+            document.getElementById("fLast4").value = "";
+            document.getElementById("fTheme").value = "theme-gold";
+            document.getElementById("fDarkText").value = "true";
+        }
+
+        function saveCard() {
+            var bank = document.getElementById("fBank").value.trim();
+            var balance = document.getElementById("fBalance").value.trim();
+            var price = Number(document.getElementById("fPrice").value);
+            var holder = document.getElementById("fHolder").value.trim();
+            var last4 = document.getElementById("fLast4").value.trim().slice(0, 4);
+
+            if (!bank || !balance || !price || !holder) {
+                showToast("Please fill Bank, Balance, Price, and Holder");
+                return;
+            }
+
+            var cards = getCards();
+            var editId = document.getElementById("editId").value;
+            var nextId = 1;
+            for (var i = 0; i < cards.length; i++) {
+                if (Number(cards[i].id) >= nextId) nextId = Number(cards[i].id) + 1;
+            }
+
+            var item = {
+                id: editId ? Number(editId) : nextId,
+                bank: bank,
+                network: document.getElementById("fNetwork").value,
+                filterKey: document.getElementById("fFilterKey").value,
+                rating: Number(document.getElementById("fRating").value) || 4.8,
+                balance: balance,
+                holder: holder,
+                type: document.getElementById("fType").value.trim() || "Credit",
+                expiry: document.getElementById("fExpiry").value.trim() || "12/2029",
+                last4: last4 || "4821",
+                price: price,
+                theme: document.getElementById("fTheme").value,
+                darkText: document.getElementById("fDarkText").value === "true"
+            };
+
+            if (editId) {
+                for (var j = 0; j < cards.length; j++) {
+                    if (Number(cards[j].id) === Number(editId)) {
+                        cards[j] = item;
+                        break;
+                    }
+                }
+                showToast("Card updated");
+            } else {
+                cards.push(item);
+                showToast("Card added");
+            }
+
+            setCards(cards);
+            resetForm();
+        }
+
+        function editCard(id) {
+            var cards = getCards();
+            for (var i = 0; i < cards.length; i++) {
+                if (Number(cards[i].id) === Number(id)) {
+                    var c = cards[i];
+                    document.getElementById("editId").value = c.id;
+                    document.getElementById("formTitle").textContent = "Edit Card #" + c.id;
+                    document.getElementById("fBank").value = c.bank;
+                    document.getElementById("fType").value = c.type || "Credit";
+                    document.getElementById("fNetwork").value = c.network;
+                    document.getElementById("fFilterKey").value = c.filterKey;
+                    document.getElementById("fBalance").value = c.balance;
+                    document.getElementById("fPrice").value = c.price;
+                    document.getElementById("fHolder").value = c.holder;
+                    document.getElementById("fRating").value = c.rating;
+                    document.getElementById("fExpiry").value = c.expiry;
+                    document.getElementById("fLast4").value = c.last4;
+                    document.getElementById("fTheme").value = c.theme;
+                    document.getElementById("fDarkText").value = String(Boolean(c.darkText));
+                    switchTab("cards");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    return;
+                }
+            }
+        }
+
+        function deleteCard(id) {
+            var cards = getCards().filter(function(c) { return Number(c.id) !== Number(id); });
+            setCards(cards);
+            showToast("Card deleted");
+        }
+
+        function restoreDefaultCards() {
+            setCards(DEFAULT_CARDS.slice());
+            resetForm();
+            showToast("Restored 30 international cards");
+        }
+
+        function renderCardsTable() {
+            var cards = getCards();
+            var q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+            var filtered = cards.filter(function(c) {
+                if (!q) return true;
+                return String(c.bank).toLowerCase().indexOf(q) !== -1 ||
+                       String(c.holder).toLowerCase().indexOf(q) !== -1 ||
+                       String(c.network).toLowerCase().indexOf(q) !== -1;
+            });
+
+            document.getElementById("cardTotal").textContent = cards.length;
+            var html = "";
+            for (var i = 0; i < filtered.length; i++) {
+                var c = filtered[i];
+                html += "<tr>" +
+                    "<td>#" + c.id + "</td>" +
+                    "<td><strong>" + escapeHtml(c.bank) + "</strong><br><span style='color:#64748b;font-size:11px'>" + escapeHtml(c.holder) + "</span></td>" +
+                    "<td><span class='badge'>" + escapeHtml(c.filterKey) + "</span></td>" +
+                    "<td style='color:#059669;font-weight:700'>" + escapeHtml(c.balance) + "</td>" +
+                    "<td>₹" + Number(c.price).toLocaleString("en-IN") + "</td>" +
+                    "<td style='white-space:nowrap'>" +
+                        "<button class='btn btn-light btn-sm' onclick='editCard(" + c.id + ")'>Edit</button> " +
+                        "<button class='btn btn-red btn-sm' onclick='deleteCard(" + c.id + ")'>Del</button>" +
+                    "</td>" +
+                "</tr>";
+            }
+            document.getElementById("cardsTbody").innerHTML = html || "<tr><td colspan='6'>No cards found</td></tr>";
+        }
+
+        function getPaymentSettings() {
+            try {
+                var raw = localStorage.getItem(STORAGE_PAYMENT_KEY);
+                if (!raw) return Object.assign({}, DEFAULT_PAYMENT);
+                var p = JSON.parse(raw);
+                return {
+                    payee: p.payee || DEFAULT_PAYMENT.payee,
+                    upiId: p.upiId || DEFAULT_PAYMENT.upiId,
+                    qrImage: p.qrImage || ""
+                };
+            } catch (e) {
+                return Object.assign({}, DEFAULT_PAYMENT);
+            }
+        }
+
+        function loadQrForm() {
+            var p = getPaymentSettings();
+            tempUploadedQr = "";
+            document.getElementById("qPayee").value = p.payee;
+            document.getElementById("qUpi").value = p.upiId;
+            document.getElementById("qFile").value = "";
+            document.getElementById("qUrl").value = p.qrImage && p.qrImage.indexOf("data:") !== 0 ? p.qrImage : "";
+            updateQrPreview(p.payee, p.upiId, p.qrImage);
+        }
+
+        function handleQrFile(ev) {
+            var file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                tempUploadedQr = e.target.result;
+                document.getElementById("qUrl").value = "";
+                updateQrPreview(
+                    document.getElementById("qPayee").value.trim() || "DARKCARDX",
+                    document.getElementById("qUpi").value.trim() || "-",
+                    tempUploadedQr
+                );
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function previewQrFromInput() {
+            tempUploadedQr = "";
+            var src = document.getElementById("qUrl").value.trim();
+            updateQrPreview(
+                document.getElementById("qPayee").value.trim() || "DARKCARDX",
+                document.getElementById("qUpi").value.trim() || "-",
+                src
+            );
+        }
+
+        function updateQrPreview(payee, upi, imgSrc) {
+            document.getElementById("previewPayee").textContent = payee || "DARKCARDX";
+            document.getElementById("previewUpi").textContent = upi || "-";
+            var img = document.getElementById("qrPreviewImg");
+            if (imgSrc) {
+                img.src = imgSrc;
+                img.style.display = "block";
+            } else {
+                img.removeAttribute("src");
+                img.style.display = "none";
+            }
+        }
+
+        function saveQrSettings() {
+            var payee = document.getElementById("qPayee").value.trim() || "DARKCARDX";
+            var upiId = document.getElementById("qUpi").value.trim();
+            var urlVal = document.getElementById("qUrl").value.trim();
+            var current = getPaymentSettings();
+            var finalQr = tempUploadedQr || urlVal || current.qrImage || "";
+
+            if (!upiId) {
+                showToast("Please enter UPI ID");
+                return;
+            }
+
+            var data = { payee: payee, upiId: upiId, qrImage: finalQr };
+            localStorage.setItem(STORAGE_PAYMENT_KEY, JSON.stringify(data));
+            tempUploadedQr = "";
+            updateQrPreview(payee, upiId, finalQr);
+            showToast("QR & UPI settings saved");
+        }
+
+        function resetQrSettings() {
+            localStorage.setItem(STORAGE_PAYMENT_KEY, JSON.stringify(DEFAULT_PAYMENT));
+            loadQrForm();
+            showToast("Reset to default QR & UPI");
+        }
+
+        function buildExportCode() {
+            var cards = getCards();
+            var lines = cards.map(function(c) {
+                return "                { id: " + c.id +
+                    ", bank: " + JSON.stringify(c.bank) +
+                    ", network: " + JSON.stringify(c.network) +
+                    ", filterKey: " + JSON.stringify(c.filterKey) +
+                    ", rating: " + c.rating +
+                    ", balance: " + JSON.stringify(c.balance) +
+                    ", holder: " + JSON.stringify(c.holder) +
+                    ", type: " + JSON.stringify(c.type || "Credit") +
+                    ", expiry: " + JSON.stringify(c.expiry || "12/2029") +
+                    ", last4: " + JSON.stringify(c.last4 || "4821") +
+                    ", price: " + Number(c.price) +
+                    ", theme: " + JSON.stringify(c.theme || "theme-gold") +
+                    ", darkText: " + Boolean(c.darkText) + " }";
+            });
+            document.getElementById("exportTextarea").value = "CARDS = [\n" + lines.join(",\n") + "\n            ];";
+        }
+
+        function copyExportCode() {
+            var ta = document.getElementById("exportTextarea");
+            ta.select();
+            navigator.clipboard.writeText(ta.value).then(function() {
+                showToast("CARDS code copied");
+            }).catch(function() {
+                document.execCommand("copy");
+                showToast("CARDS code copied");
+            });
+        }
+
+        function downloadCardsJs() {
+            var blob = new Blob([document.getElementById("exportTextarea").value], { type: "text/plain;charset=utf-8" });
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "cards-export.txt";
+            a.click();
+        }
+
+        function getOrders() {
+            try {
+                var raw = localStorage.getItem(STORAGE_ORDERS_KEY);
+                var parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function renderOrders() {
+            var orders = getOrders();
+            document.getElementById("orderTotal").textContent = orders.length;
+            var html = "";
+            for (var i = 0; i < orders.length; i++) {
+                var o = orders[i];
+                var isOk = o.status === "Verified";
+                html += "<tr>" +
+                    "<td>" + escapeHtml(o.id || ("ORD-" + (i + 1))) + "</td>" +
+                    "<td>" + escapeHtml(o.bank || o.cardTitle || "Card") + "</td>" +
+                    "<td>" + escapeHtml(String(o.amount || o.price || "")) + "</td>" +
+                    "<td><code>" + escapeHtml(o.utr || "-") + "</code></td>" +
+                    "<td><span class='badge " + (isOk ? "ok" : "pending") + "'>" + escapeHtml(o.status || "Pending Verification") + "</span></td>" +
+                    "<td><button class='btn btn-light btn-sm' onclick='toggleOrderStatus(" + i + ")'>" + (isOk ? "Mark Pending" : "Verify") + "</button></td>" +
+                "</tr>";
+            }
+            document.getElementById("ordersTbody").innerHTML = html || "<tr><td colspan='6'>No orders saved in this browser</td></tr>";
+        }
+
+        function toggleOrderStatus(idx) {
+            var orders = getOrders();
+            if (!orders[idx]) return;
+            orders[idx].status = orders[idx].status === "Verified" ? "Pending Verification" : "Verified";
+            localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(orders));
+            renderOrders();
+            showToast("Order status updated");
+        }
+
+        function clearOrders() {
+            localStorage.removeItem(STORAGE_ORDERS_KEY);
+            renderOrders();
+            showToast("Orders cleared");
+        }
+
+        function switchTab(tab) {
+            document.getElementById("tabCards").classList.toggle("active", tab === "cards");
+            document.getElementById("tabQr").classList.toggle("active", tab === "qr");
+            document.getElementById("tabExport").classList.toggle("active", tab === "export");
+            document.getElementById("tabOrders").classList.toggle("active", tab === "orders");
+
+            document.getElementById("sectionCards").classList.toggle("hidden", tab !== "cards");
+            document.getElementById("sectionQr").classList.toggle("hidden", tab !== "qr");
+            document.getElementById("sectionExport").classList.toggle("hidden", tab !== "export");
+            document.getElementById("sectionOrders").classList.toggle("hidden", tab !== "orders");
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, function(m) {
+                return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+            });
+        }
+
+        function initData() {
+            renderCardsTable();
+            loadQrForm();
+            buildExportCode();
+            renderOrders();
+        }
+
+        if (sessionStorage.getItem("darkcardx_admin_auth") === "1") {
+            document.getElementById("lockScreen").classList.add("hidden");
+            document.getElementById("panelScreen").classList.remove("hidden");
+            document.getElementById("lockBtn").classList.remove("hidden");
+            initData();
+        }
+    </script>
+</body>
+</html>
