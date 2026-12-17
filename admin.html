@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DARKCARDX — Admin Panel</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #090b10;
+      --surface: #11151f;
+      --surface-2: #171c29;
+      --border: #252c3d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --crimson: #dc2626;
+      --crimson-dark: #b91c1c;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+    }
+
+    /* PIN Lock Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(9, 11, 16, 0.96);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lock-screen.hidden {
+      display: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand-logo {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      transform: skewX(-10deg);
+      display: inline-block;
+    }
+
+    .brand-logo span {
+      color: var(--crimson);
+      font-size: 26px;
+    }
+
+    .lock-card h2 {
+      font-size: 18px;
+      margin-top: 12px;
+      font-weight: 800;
+    }
+
+    .lock-card p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      margin-bottom: 16px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(17, 21, 31, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #3b4661;
+    }
+
+    .tab-btn.active {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #fff;
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+
+    .stat-val.green {
+      color: var(--emerald);
+    }
+
+    .stat-val.red {
+      color: #f87171;
+    }
+
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .form-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+      letter-spacing: 0.04em;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--crimson);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 22px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--crimson);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--crimson-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #22293b;
+    }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #f87171;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    /* Card Preview */
+    .virtual-card {
+      position: relative;
+      aspect-ratio: 1.586 / 1;
+      max-width: 340px;
+      width: 100%;
+      border-radius: 14px;
+      padding: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+      color: #fff;
+    }
+
+    .virtual-card.dark-text {
+      color: #0f172a;
+    }
+
+    .vc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .vc-type {
+      font-size: 10px;
+      opacity: 0.78;
+    }
+
+    .emv-chip {
+      width: 34px;
+      height: 24px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #f6e29c 0%, #d4af37 50%, #aa8220 100%);
+      border: 1px solid rgba(0, 0, 0, 0.25);
+    }
+
+    .vc-number {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .vc-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 10px;
+    }
+
+    .vc-holder {
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .theme-purple { background: linear-gradient(135deg, #4338ca 0%, #6366f1 42%, #7c3aed 78%, #312e81 100%); }
+    .theme-gold { background: linear-gradient(135deg, #f5e29f 0%, #d4af37 45%, #9f7922 85%, #e5c663 100%); }
+    .theme-black { background: linear-gradient(135deg, #27272a 0%, #09090b 55%, #18181b 100%); }
+    .theme-navy { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #334155 100%); }
+    .theme-crimson { background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 55%, #450a0a 100%); }
+    .theme-emerald { background: linear-gradient(135deg, #0f766e 0%, #059669 55%, #064e3b 100%); }
+    .theme-indigo { background: linear-gradient(135deg, #1e293b 0%, #3730a3 55%, #0f172a 100%); }
+    .theme-midnight { background: linear-gradient(135deg, #020617 0%, #1e3a8a 55%, #64748b 100%); }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .badge-pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+    }
+
+    .badge-verified {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .badge-rejected {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+
+    .code-box {
+      width: 100%;
+      min-height: 260px;
+      background: #07090e;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 120;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PIN Lock -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="brand-logo">DARKCARD<span>X</span></div>
+      <h2>Admin Access</h2>
+      <p>Enter PIN to open panel (Default: 2026)</p>
+      <form id="pinForm">
+        <div class="field" style="margin-bottom:12px;">
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Enter Admin PIN" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Unlock Admin Panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-logo">DARKCARD<span>X</span> <span style="font-size:12px;color:#94a3b8;font-style:normal;margin-left:6px;">ADMIN</span></div>
+      <nav class="nav-tabs" id="navTabs">
+        <button type="button" class="tab-btn active" data-tab="dashboard">Dashboard</button>
+        <button type="button" class="tab-btn" data-tab="cards">Cards (<span id="tabCardCount">0</span>)</button>
+        <button type="button" class="tab-btn" data-tab="orders">Orders (<span id="tabOrderCount">0</span>)</button>
+        <button type="button" class="tab-btn" data-tab="sync">Sync / Export</button>
+        <button type="button" class="tab-btn" data-tab="settings">UPI &amp; PIN</button>
+      </nav>
+      <div style="display:flex;gap:8px;">
+        <a href="index.html" class="btn btn-secondary btn-sm" style="text-decoration:none;">Open Storefront</a>
+        <button type="button" id="lockBtn" class="btn btn-secondary btn-sm">Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Cards</div>
+          <div class="stat-val" id="statCards">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-val" id="statOrders">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending Orders</div>
+          <div class="stat-val red" id="statPending">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Verified Revenue</div>
+          <div class="stat-val green" id="statRevenue">₹0</div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-head">
+          <h2 class="panel-title">Recent UPI Orders</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="jumpOrdersBtn">View All Orders</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Card</th>
+                <th>Network</th>
+                <th>Price</th>
+                <th>UTR</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARDS MANAGER -->
+    <section id="view-cards" class="view">
+      <div class="panel-box">
+        <div class="panel-head">
+          <h2 class="panel-title" id="cardFormTitle">Add New Card</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetCardFormBtn">Clear Form</button>
+        </div>
+
+        <div class="form-grid form-grid-2" style="margin-bottom:18px;align-items:center;">
+          <div>
+            <div id="cardLivePreview" class="virtual-card theme-gold dark-text">
+              <div class="vc-top">
+                <span id="prevBank">Bank of America</span>
+                <span class="vc-type" id="prevType">Credit</span>
+              </div>
+              <div class="emv-chip"></div>
+              <div class="vc-number" id="prevNumber">•••• •••• •••• 8110</div>
+              <div class="vc-bottom">
+                <div>
+                  <span style="opacity:0.75;">EXP <strong id="prevExpiry">01/2029</strong></span>
+                  <div class="vc-holder" id="prevHolder">James Wilson</div>
+                </div>
+                <strong id="prevNetwork">MASTERCARD</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label for="fBank">Bank Name</label>
+              <input id="fBank" type="text" placeholder="e.g. Chase Sapphire" />
+            </div>
+            <div class="field">
+              <label for="fNetwork">Network &amp; Filter</label>
+              <select id="fNetwork">
+                <option value="VISA">VISA</option>
+                <option value="MASTERCARD" selected>MASTERCARD</option>
+                <option value="RUPAY">RUPAY</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fBalance">Card Balance</label>
+              <input id="fBalance" type="text" placeholder="e.g. $2,500" />
+            </div>
+            <div class="field">
+              <label for="fPrice">Sell Price (INR)</label>
+              <input id="fPrice" type="number" min="1" placeholder="e.g. 7999" />
+            </div>
+            <div class="field">
+              <label for="fHolder">Card Holder</label>
+              <input id="fHolder" type="text" placeholder="e.g. Alex Morgan" />
+            </div>
+            <div class="field">
+              <label for="fExpiry">Expiry (MM/YYYY)</label>
+              <input id="fExpiry" type="text" placeholder="e.g. 12/2029" />
+            </div>
+            <div class="field">
+              <label for="fLast4">Last 4 Digits</label>
+              <input id="fLast4" type="text" maxlength="4" placeholder="e.g. 4821" />
+            </div>
+            <div class="field">
+              <label for="fType">Card Type</label>
+              <input id="fType" type="text" value="Credit" />
+            </div>
+            <div class="field">
+              <label for="fRating">Rating (1 - 5)</label>
+              <input id="fRating" type="number" step="0.1" min="1" max="5" value="4.9" />
+            </div>
+            <div class="field">
+              <label for="fTheme">Card Theme</label>
+              <select id="fTheme">
+                <option value="theme-gold">theme-gold</option>
+                <option value="theme-black">theme-black</option>
+                <option value="theme-navy">theme-navy</option>
+                <option value="theme-midnight">theme-midnight</option>
+                <option value="theme-crimson">theme-crimson</option>
+                <option value="theme-emerald">theme-emerald</option>
+                <option value="theme-purple">theme-purple</option>
+                <option value="theme-indigo">theme-indigo</option>
+              </select>
+            </div>
+            <div class="checkbox-row">
+              <input id="fDarkText" type="checkbox" />
+              <label for="fDarkText" style="margin:0;text-transform:none;">Dark Text (for Gold / Light themes)</label>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="saveCardBtn" class="btn btn-primary">Save Card</button>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-head">
+          <h2 class="panel-title">All Cards (<span id="cardsTableCount">0</span>)</h2>
+          <input id="cardSearchInput" type="search" placeholder="Search bank or holder..." style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:10px;font-size:12px;" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Bank</th>
+                <th>Network</th>
+                <th>Balance</th>
+                <th>Price</th>
+                <th>Holder</th>
+                <th>Expiry</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cardsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORDERS MANAGER -->
+    <section id="view-orders" class="view">
+      <div class="panel-box">
+        <div class="panel-head">
+          <h2 class="panel-title">UPI Orders Management</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="orderFilterSelect" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:7px 11px;border-radius:9px;font-size:12px;">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending Verification">Pending Verification</option>
+              <option value="Verified">Verified</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+            <button type="button" id="addManualOrderBtn" class="btn btn-secondary btn-sm">+ Add Manual Order</button>
+            <button type="button" id="clearAllOrdersAdminBtn" class="btn btn-danger btn-sm">Clear All</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Card</th>
+                <th>Network</th>
+                <th>Amount</th>
+                <th>12-Digit UTR</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYNC / EXPORT -->
+    <section id="view-sync" class="view">
+      <div class="panel-box">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Export Code for index.html</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:2px;">Copy and replace the <code>UPI_ID</code>, <code>UPI_NAME</code>, and <code>CARDS</code> array inside your <code>index.html</code>.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="copyExportBtn" class="btn btn-primary btn-sm">Copy Code</button>
+            <button type="button" id="downloadJsonBtn" class="btn btn-secondary btn-sm">Download JSON</button>
+          </div>
+        </div>
+        <textarea id="exportSnippetBox" class="code-box" readonly></textarea>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="panel-box" style="max-width:540px;">
+        <h2 class="panel-title" style="margin-bottom:14px;">UPI &amp; Admin Security Settings</h2>
+        <div class="form-grid" style="gap:14px;">
+          <div class="field">
+            <label for="sUpiId">UPI ID</label>
+            <input id="sUpiId" type="text" />
+          </div>
+          <div class="field">
+            <label for="sUpiName">Payee Name</label>
+            <input id="sUpiName" type="text" />
+          </div>
+          <div class="field">
+            <label for="sAdminPin">Admin PIN</label>
+            <input id="sAdminPin" type="text" maxlength="10" />
+          </div>
+          <div>
+            <button type="button" id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      var CARDS_KEY = "darkcardx_admin_cards_v1";
+      var ORDERS_KEY = "darkcardx_orders_v2";
+      var SETTINGS_KEY = "darkcardx_admin_settings_v1";
+
+      var DEFAULT_CARDS = [
+        { id: 1, bank: "Bank of America", network: "MASTERCARD", filterKey: "MASTER", rating: 4.9, balance: "$1,200", holder: "James Wilson", type: "Credit", expiry: "01/2029", last4: "8110", price: 3499, theme: "theme-gold", darkText: true },
+        { id: 2, bank: "Citibank", network: "MASTERCARD", filterKey: "MASTER", rating: 4.8, balance: "$1,800", holder: "Sarah Johnson", type: "Credit", expiry: "11/2027", last4: "2004", price: 5999, theme: "theme-navy", darkText: false },
+        { id: 3, bank: "Chase Sapphire", network: "VISA", filterKey: "VISA", rating: 5.0, balance: "$3,500", holder: "Emily Davis", type: "Credit", expiry: "12/2029", last4: "3914", price: 12000, theme: "theme-midnight", darkText: false },
+        { id: 4, bank: "HSBC UK", network: "MASTERCARD", filterKey: "MASTER", rating: 4.9, balance: "$2,100", holder: "Oliver Bennett", type: "Credit", expiry: "02/2029", last4: "8192", price: 6699, theme: "theme-black", darkText: false },
+        { id: 5, bank: "Barclays", network: "MASTERCARD", filterKey: "MASTER", rating: 4.8, balance: "$2,900", holder: "Charlotte Reed", type: "Credit", expiry: "12/2028", last4: "6890", price: 11299, theme: "theme-navy", darkText: false },
+        { id: 6, bank: "Capital One", network: "VISA", filterKey: "VISA", rating: 5.0, balance: "$4,200", holder: "Michael Turner", type: "Credit", expiry: "06/2030", last4: "1179", price: 13500, theme: "theme-black", darkText: false },
+        { id: 7, bank: "Wells Fargo", network: "MASTERCARD", filterKey: "MASTER", rating: 4.9, balance: "$2,400", holder: "Olivia Parker", type: "Credit", expiry: "10/2029", last4: "6302", price: 9499, theme: "theme-gold", darkText: true },
+        { id: 8, bank: "TD Bank", network: "MASTERCARD", filterKey: "MASTER", rating: 4.8, balance: "$2,750", holder: "Liam Bennett", type: "Credit", expiry: "11/2029", last4: "5014", price: 10899, theme: "theme-black", darkText: false },
+        { id: 9, bank: "American Express", network: "MASTERCARD", filterKey: "MASTER", rating: 4.9, balance: "$3,100", holder: "Sophia Brooks", type: "Credit", expiry: "11/2029", last4: "5508", price: 8699, theme: "theme-gold", darkText: true },
+        { id: 10, bank: "Lloyds Bank", network: "VISA", filterKey: "VISA", rating: 4.7, balance: "$1,450", holder: "Henry Clarke", type: "Credit", expiry: "05/2028", last4: "4419", price: 4299, theme: "theme-emerald", darkText: false }
+      ];
+
+      var DEFAULT_SETTINGS = {
+        upiId: "pawan221@fam",
+        upiName: "Pawan Kumar Sinha",
+        pin: "2026"
+      };
+
+      function readJSON(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      var cards = readJSON(CARDS_KEY, DEFAULT_CARDS);
+      var orders = readJSON(ORDERS_KEY, []);
+      var settings = Object.assign({}, DEFAULT_SETTINGS, readJSON(SETTINGS_KEY, DEFAULT_SETTINGS));
+      var editingCardId = null;
+      var toastTimer = null;
+
+      function toast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2400);
+      }
+
+      function formatINR(num) {
+        return "₹" + Number(num || 0).toLocaleString("en-IN");
+      }
+
+      function networkToFilterKey(net) {
+        if (net === "VISA") return "VISA";
+        if (net === "RUPAY") return "RUPAY";
+        return "MASTER";
+      }
+
+      // PIN Unlock
+      document.getElementById("pinForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var entered = document.getElementById("pinInput").value.trim();
+        if (entered === settings.pin) {
+          document.getElementById("lockScreen").classList.add("hidden");
+          document.getElementById("pinInput").value = "";
+          toast("Admin panel unlocked");
+        } else {
+          toast("Invalid PIN");
+        }
+      });
+
+      document.getElementById("lockBtn").addEventListener("click", function () {
+        document.getElementById("lockScreen").classList.remove("hidden");
+      });
+
+      // Tabs
+      document.getElementById("navTabs").addEventListener("click", function (e) {
+        var btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        var tab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+        document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+        btn.classList.add("active");
+        document.getElementById("view-" + tab).classList.add("active");
+        if (tab === "sync") buildExportSnippet();
+      });
+
+      document.getElementById("jumpOrdersBtn").addEventListener("click", function () {
+        document.querySelector('.tab-btn[data-tab="orders"]').click();
+      });
+
+      // Dashboard
+      function renderDashboard() {
+        var pending = 0;
+        var revenue = 0;
+        for (var i = 0; i < orders.length; i++) {
+          if (orders[i].status === "Pending Verification") pending++;
+          if (orders[i].status === "Verified") revenue += Number(orders[i].price) || 0;
+        }
+        document.getElementById("statCards").textContent = cards.length;
+        document.getElementById("statOrders").textContent = orders.length;
+        document.getElementById("statPending").textContent = pending;
+        document.getElementById("statRevenue").textContent = formatINR(revenue);
+        document.getElementById("tabCardCount").textContent = cards.length;
+        document.getElementById("tabOrderCount").textContent = orders.length;
+
+        var body = document.getElementById("recentOrdersBody");
+        if (orders.length === 0) {
+          body.innerHTML = '<tr><td colspan="5" style="color:#94a3b8;text-align:center;">No orders found yet.</td></tr>';
+          return;
+        }
+        var rows = "";
+        for (var j = 0; j < Math.min(orders.length, 5); j++) {
+          var o = orders[j];
+          rows +=
+            "<tr>" +
+              "<td><strong>" + o.bank + "</strong></td>" +
+              "<td>" + o.network + "</td>" +
+              "<td>" + formatINR(o.price) + "</td>" +
+              "<td><code>" + o.utr + "</code></td>" +
+              "<td>" + statusBadge(o.status) + "</td>" +
+            "</tr>";
+        }
+        body.innerHTML = rows;
+      }
+
+      function statusBadge(st) {
+        if (st === "Verified") return '<span class="badge badge-verified">Verified</span>';
+        if (st === "Rejected") return '<span class="badge badge-rejected">Rejected</span>';
+        return '<span class="badge badge-pending">Pending Verification</span>';
+      }
+
+      // Card Form & Preview
+      function syncCardPreview() {
+        var bank = document.getElementById("fBank").value.trim() || "Bank of America";
+        var net = document.getElementById("fNetwork").value;
+        var holder = document.getElementById("fHolder").value.trim() || "Card Holder";
+        var expiry = document.getElementById("fExpiry").value.trim() || "12/2029";
+        var last4 = (document.getElementById("fLast4").value.trim() || "0000").padEnd(4, "0").slice(0, 4);
+        var type = document.getElementById("fType").value.trim() || "Credit";
+        var theme = document.getElementById("fTheme").value;
+        var darkText = document.getElementById("fDarkText").checked;
+
+        document.getElementById("prevBank").textContent = bank;
+        document.getElementById("prevNetwork").textContent = net;
+        document.getElementById("prevHolder").textContent = holder;
+        document.getElementById("prevExpiry").textContent = expiry;
+        document.getElementById("prevNumber").textContent = "•••• •••• •••• " + last4;
+        document.getElementById("prevType").textContent = type;
+
+        var cardEl = document.getElementById("cardLivePreview");
+        cardEl.className = "virtual-card " + theme + (darkText ? " dark-text" : "");
+      }
+
+      ["fBank", "fNetwork", "fHolder", "fExpiry", "fLast4", "fType", "fTheme", "fDarkText"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", syncCardPreview);
+        document.getElementById(id).addEventListener("change", syncCardPreview);
+      });
+
+      function resetCardForm() {
+        editingCardId = null;
+        document.getElementById("cardFormTitle").textContent = "Add New Card";
+        document.getElementById("fBank").value = "";
+        document.getElementById("fNetwork").value = "MASTERCARD";
+        document.getElementById("fBalance").value = "";
+        document.getElementById("fPrice").value = "";
+        document.getElementById("fHolder").value = "";
+        document.getElementById("fExpiry").value = "12/2029";
+        document.getElementById("fLast4").value = "";
+        document.getElementById("fType").value = "Credit";
+        document.getElementById("fRating").value = "4.9";
+        document.getElementById("fTheme").value = "theme-gold";
+        document.getElementById("fDarkText").checked = true;
+        syncCardPreview();
+      }
+
+      document.getElementById("resetCardFormBtn").addEventListener("click", resetCardForm);
+
+      document.getElementById("saveCardBtn").addEventListener("click", function () {
+        var bank = document.getElementById("fBank").value.trim();
+        var network = document.getElementById("fNetwork").value;
+        var balance = document.getElementById("fBalance").value.trim() || "$1,000";
+        var price = Number(document.getElementById("fPrice").value);
+        var holder = document.getElementById("fHolder").value.trim() || "Card Holder";
+        var expiry = document.getElementById("fExpiry").value.trim() || "12/2029";
+        var last4 = (document.getElementById("fLast4").value.trim() || "1234").replace(/\D/g, "").padEnd(4, "0").slice(0, 4);
+        var type = document.getElementById("fType").value.trim() || "Credit";
+        var rating = Math.min(5, Math.max(1, Number(document.getElementById("fRating").value) || 4.9));
+        var theme = document.getElementById("fTheme").value;
+        var darkText = document.getElementById("fDarkText").checked;
+
+        if (!bank || !price || price <= 0) {
+          toast("Enter valid Bank Name and Price");
+          return;
+        }
+
+        if (editingCardId !== null) {
+          for (var i = 0; i < cards.length; i++) {
+            if (cards[i].id === editingCardId) {
+              cards[i] = {
+                id: editingCardId,
+                bank: bank,
+                network: network,
+                filterKey: networkToFilterKey(network),
+                rating: rating,
+                balance: balance,
+                holder: holder,
+                type: type,
+                expiry: expiry,
+                last4: last4,
+                price: price,
+                theme: theme,
+                darkText: darkText
+              };
+              break;
+            }
+          }
+          toast("Card updated");
+        } else {
+          var maxId = 0;
+          for (var j = 0; j < cards.length; j++) {
+            if (cards[j].id > maxId) maxId = cards[j].id;
+          }
+          cards.unshift({
+            id: maxId + 1,
+            bank: bank,
+            network: network,
+            filterKey: networkToFilterKey(network),
+            rating: rating,
+            balance: balance,
+            holder: holder,
+            type: type,
+            expiry: expiry,
+            last4: last4,
+            price: price,
+            theme: theme,
+            darkText: darkText
+          });
+          toast("New card added");
+        }
+
+        writeJSON(CARDS_KEY, cards);
+        renderCardsTable();
+        renderDashboard();
+        resetCardForm();
+      });
+
+      function renderCardsTable() {
+        var q = document.getElementById("cardSearchInput").value.trim().toLowerCase();
+        var filtered = cards.filter(function (c) {
+          if (!q) return true;
+          return c.bank.toLowerCase().indexOf(q) !== -1 || c.holder.toLowerCase().indexOf(q) !== -1 || c.network.toLowerCase().indexOf(q) !== -1;
+        });
+
+        document.getElementById("cardsTableCount").textContent = filtered.length;
+        var tbody = document.getElementById("cardsTableBody");
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#94a3b8;">No matching cards.</td></tr>';
+          return;
+        }
+
+        var html = "";
+        for (var i = 0; i < filtered.length; i++) {
+          var c = filtered[i];
+          html +=
+            "<tr>" +
+              "<td>#" + c.id + "</td>" +
+              "<td><strong>" + c.bank + "</strong></td>" +
+              "<td>" + c.network + "</td>" +
+              "<td style='color:#34d399;font-weight:700;'>" + c.balance + "</td>" +
+              "<td>" + formatINR(c.price) + "</td>" +
+              "<td>" + c.holder + "</td>" +
+              "<td>" + c.expiry + "</td>" +
+              "<td style='white-space:nowrap;'>" +
+                "<button type='button' class='btn btn-secondary btn-sm js-edit-card' data-id='" + c.id + "'>Edit</button> " +
+                "<button type='button' class='btn btn-danger btn-sm js-del-card' data-id='" + c.id + "'>Delete</button>" +
+              "</td>" +
+            "</tr>";
+        }
+        tbody.innerHTML = html;
+      }
+
+      document.getElementById("cardSearchInput").addEventListener("input", renderCardsTable);
+
+      document.getElementById("cardsTableBody").addEventListener("click", function (e) {
+        var editBtn = e.target.closest(".js-edit-card");
+        if (editBtn) {
+          var id = Number(editBtn.getAttribute("data-id"));
+          var found = cards.find(function (x) { return x.id === id; });
+          if (!found) return;
+          editingCardId = found.id;
+          document.getElementById("cardFormTitle").textContent = "Edit Card #" + found.id;
+          document.getElementById("fBank").value = found.bank;
+          document.getElementById("fNetwork").value = found.network;
+          document.getElementById("fBalance").value = found.balance;
+          document.getElementById("fPrice").value = found.price;
+          document.getElementById("fHolder").value = found.holder;
+          document.getElementById("fExpiry").value = found.expiry;
+          document.getElementById("fLast4").value = found.last4;
+          document.getElementById("fType").value = found.type;
+          document.getElementById("fRating").value = found.rating;
+          document.getElementById("fTheme").value = found.theme;
+          document.getElementById("fDarkText").checked = Boolean(found.darkText);
+          syncCardPreview();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        var delBtn = e.target.closest(".js-del-card");
+        if (delBtn) {
+          var delId = Number(delBtn.getAttribute("data-id"));
+          cards = cards.filter(function (x) { return x.id !== delId; });
+          writeJSON(CARDS_KEY, cards);
+          renderCardsTable();
+          renderDashboard();
+          toast("Card deleted");
+        }
+      });
+
+      // Orders Table
+      function renderOrdersTable() {
+        var filterVal = document.getElementById("orderFilterSelect").value;
+        var list = orders.filter(function (o) {
+          return filterVal === "ALL" || o.status === filterVal;
+        });
+
+        var tbody = document.getElementById("ordersTableBody");
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">No orders in this filter.</td></tr>';
+          return;
+        }
+
+        var html = "";
+        for (var i = 0; i < list.length; i++) {
+          var o = list[i];
+          var realIndex = orders.indexOf(o);
+          html +=
+            "<tr>" +
+              "<td><strong>" + o.bank + "</strong></td>" +
+              "<td>" + o.network + "</td>" +
+              "<td>" + formatINR(o.price) + "</td>" +
+              "<td><code>" + o.utr + "</code></td>" +
+              "<td>" + o.date + "</td>" +
+              "<td>" + statusBadge(o.status) + "</td>" +
+              "<td style='white-space:nowrap;'>" +
+                "<button type='button' class='btn btn-success btn-sm js-ord-status' data-idx='" + realIndex + "' data-st='Verified'>Verify</button> " +
+                "<button type='button' class='btn btn-danger btn-sm js-ord-status' data-idx='" + realIndex + "' data-st='Rejected'>Reject</button> " +
+                "<button type='button' class='btn btn-secondary btn-sm js-ord-del' data-idx='" + realIndex + "'>Remove</button>" +
+              "</td>" +
+            "</tr>";
+        }
+        tbody.innerHTML = html;
+      }
+
+      document.getElementById("orderFilterSelect").addEventListener("change", renderOrdersTable);
+
+      document.getElementById("ordersTableBody").addEventListener("click", function (e) {
+        var stBtn = e.target.closest(".js-ord-status");
+        if (stBtn) {
+          var idx = Number(stBtn.getAttribute("data-idx"));
+          var st = stBtn.getAttribute("data-st");
+          if (orders[idx]) {
+            orders[idx].status = st;
+            writeJSON(ORDERS_KEY, orders);
+            renderOrdersTable();
+            renderDashboard();
+            toast("Order marked " + st);
+          }
+          return;
+        }
+
+        var delBtn = e.target.closest(".js-ord-del");
+        if (delBtn) {
+          var dIdx = Number(delBtn.getAttribute("data-idx"));
+          orders.splice(dIdx, 1);
+          writeJSON(ORDERS_KEY, orders);
+          renderOrdersTable();
+          renderDashboard();
+          toast("Order removed");
+        }
+      });
+
+      document.getElementById("addManualOrderBtn").addEventListener("click", function () {
+        var utr = prompt("Enter 12-digit UTR number:");
+        if (!utr || !/^\d{12}$/.test(utr.trim())) {
+          toast("Enter valid 12-digit UTR");
+          return;
+        }
+        var sampleCard = cards[0] || { bank: "Custom Card", network: "VISA", price: 4999 };
+        var now = new Date();
+        orders.unshift({
+          bank: sampleCard.bank,
+          network: sampleCard.network,
+          price: sampleCard.price,
+          utr: utr.trim(),
+          date: now.toLocaleDateString("en-IN") + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          status: "Verified"
+        });
+        writeJSON(ORDERS_KEY, orders);
+        renderOrdersTable();
+        renderDashboard();
+        toast("Manual order added");
+      });
+
+      document.getElementById("clearAllOrdersAdminBtn").addEventListener("click", function () {
+        orders = [];
+        writeJSON(ORDERS_KEY, orders);
+        renderOrdersTable();
+        renderDashboard();
+        toast("All orders cleared");
+      });
+
+      // Sync / Export
+      function buildExportSnippet() {
+        var snippet =
+          'var UPI_ID = ' + JSON.stringify(settings.upiId) + ';\n' +
+          'var UPI_NAME = ' + JSON.stringify(settings.upiName) + ';\n' +
+          'var CARDS = ' + JSON.stringify(cards, null, 2) + ';';
+        document.getElementById("exportSnippetBox").value = snippet;
+      }
+
+      document.getElementById("copyExportBtn").addEventListener("click", function () {
+        buildExportSnippet();
+        var box = document.getElementById("exportSnippetBox");
+        box.select();
+        try {
+          document.execCommand("copy");
+          toast("Code copied to clipboard");
+        } catch (e) {
+          toast("Select and copy code manually");
+        }
+      });
+
+      document.getElementById("downloadJsonBtn").addEventListener("click", function () {
+        var data = {
+          settings: { upiId: settings.upiId, upiName: settings.upiName },
+          cards: cards,
+          orders: orders
+        };
+        var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "darkcardx-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        toast("JSON backup downloaded");
+      });
+
+      // Settings
+      function loadSettingsInputs() {
+        document.getElementById("sUpiId").value = settings.upiId;
+        document.getElementById("sUpiName").value = settings.upiName;
+        document.getElementById("sAdminPin").value = settings.pin;
+      }
+
+      document.getElementById("saveSettingsBtn").addEventListener("click", function () {
+        var newUpiId = document.getElementById("sUpiId").value.trim();
+        var newUpiName = document.getElementById("sUpiName").value.trim();
+        var newPin = document.getElementById("sAdminPin").value.trim();
+
+        if (!newUpiId || !newUpiName || !newPin) {
+          toast("All fields are required");
+          return;
+        }
+
+        settings = {
+          upiId: newUpiId,
+          upiName: newUpiName,
+          pin: newPin
+        };
+        writeJSON(SETTINGS_KEY, settings);
+        buildExportSnippet();
+        toast("Settings saved");
+      });
+
+      // Init
+      loadSettingsInputs();
+      syncCardPreview();
+      renderDashboard();
+      renderCardsTable();
+      renderOrdersTable();
+      buildExportSnippet();
+    })();
+  </script>
+</body>
+</html>
