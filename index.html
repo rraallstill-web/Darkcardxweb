@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARKCARDX — Choose Your Premium Card</title>
+    <style>
+        /* Reset & Base Styles */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        :root {
+            --crimson: #dc2626;
+            --crimson-dark: #b91c1c;
+            --crimson-light: #fee2e2;
+            --bg: #f8f9fa;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --text-light: #94a3b8;
+            --border: #e2e8f0;
+            --emerald: #059669;
+            --shadow-pill: 0 4px 20px -2px rgba(15, 23, 42, 0.08), 0 1px 4px rgba(15, 23, 42, 0.04);
+            --shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+            --shadow-card-hover: 0 20px 40px -12px rgba(15, 23, 42, 0.14);
+            --shadow-red: 0 8px 20px -6px rgba(220, 38, 38, 0.45);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button, input, a {
+            font-family: inherit;
+        }
+
+        /* Sticky Header */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .navbar-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 16px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            color: var(--text);
+            transform: skewX(-10deg);
+            display: inline-flex;
+            align-items: center;
+        }
+        .logo span {
+            color: var(--crimson);
+            font-size: 26px;
+            line-height: 1;
+            margin-left: 1px;
+        }
+        .orders-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .orders-btn:hover {
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow-pill);
+        }
+        .orders-btn:active {
+            transform: scale(0.96);
+        }
+        .order-badge {
+            display: none;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: var(--crimson);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            align-items: center;
+            justify-content: center;
+        }
+        .order-badge.show {
+            display: inline-flex;
+        }
+
+        /* Main Container & Hero */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px 12px 64px;
+        }
+        .hero {
+            text-align: center;
+            max-width: 640px;
+            margin: 0 auto 28px;
+            padding: 0 8px;
+        }
+        .hero h1 {
+            font-size: clamp(28px, 6vw, 48px);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            color: var(--text);
+        }
+        .hero h1 span {
+            color: var(--crimson);
+        }
+        .hero p {
+            margin-top: 12px;
+            font-size: clamp(13px, 2.5vw, 16px);
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Pill Bars (Filter & Sort) */
+        .bar-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 14px;
+            padding: 0 4px;
+        }
+        .pill-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px;
+            background: var(--surface);
+            border: 1px solid #f1f5f9;
+            border-radius: 999px;
+            box-shadow: var(--shadow-pill);
+            max-width: 100%;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .pill-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .filter-btn {
+            white-space: nowrap;
+            border: none;
+            background: transparent;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            padding: 9px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+        }
+        .filter-btn:hover {
+            background: #f1f5f9;
+        }
+        .filter-btn .count {
+            color: var(--crimson);
+            font-weight: 900;
+        }
+        .filter-btn.active {
+            background: var(--crimson);
+            color: #ffffff;
+            box-shadow: var(--shadow-red);
+        }
+        .filter-btn.active .count {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .sort-bar-wrap {
+            margin-bottom: 32px;
+        }
+        .sort-btn {
+            white-space: nowrap;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            padding: 8px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+        }
+        .sort-btn:hover {
+            color: var(--text);
+        }
+        .sort-btn.active {
+            background: #f1f5f9;
+            color: var(--text);
+        }
+
+        /* Responsive Card Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        @media (min-width: 768px) {
+            .container { padding: 48px 24px 72px; }
+            .cards-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 20px;
+            }
+        }
+        @media (min-width: 1100px) {
+            .cards-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 22px;
+            }
+        }
+
+        /* Product Card */
+        .product-card {
+            background: var(--surface);
+            border: 1px solid #f1f5f9;
+            border-radius: 18px;
+            padding: 10px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        @media (min-width: 640px) {
+            .product-card { padding: 14px; }
+        }
+        .product-card:hover {
+            box-shadow: var(--shadow-card-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Glossy Virtual Card Visual */
+        .virtual-card {
+            position: relative;
+            aspect-ratio: 1.586 / 1;
+            border-radius: 12px;
+            padding: 11px 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 10px 20px -6px rgba(0, 0, 0, 0.28);
+            user-select: none;
+            color: #ffffff;
+        }
+        .virtual-card.dark-text {
+            color: #0f172a;
+        }
+        .virtual-card::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.05) 35%, transparent 60%);
+            pointer-events: none;
+        }
+        @media (min-width: 640px) {
+            .virtual-card { padding: 14px 16px; }
+        }
+        .vc-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        .vc-bank {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 6px;
+        }
+        .vc-type {
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0.72;
+        }
+        .vc-mid {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: auto 0;
+            position: relative;
+            z-index: 1;
+        }
+        .emv-chip {
+            width: 28px;
+            height: 20px;
+            border-radius: 4px;
+            background: linear-gradient(135deg, #f6e29c 0%, #d4af37 45%, #f9e79f 75%, #aa8220 100%);
+            border: 1px solid rgba(0, 0, 0, 0.25);
+            position: relative;
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6);
+        }
+        .emv-chip::after {
+            content: "";
+            position: absolute;
+            inset: 3px 5px;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            border-radius: 2px;
+        }
+        @media (min-width: 640px) {
+            .vc-bank { font-size: 12px; }
+            .vc-type { font-size: 9px; }
+            .emv-chip { width: 34px; height: 24px; }
+        }
+        .vc-number {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            margin-bottom: 4px;
+            position: relative;
+            z-index: 1;
+        }
+        @media (min-width: 640px) {
+            .vc-number { font-size: 12px; }
+        }
+        .vc-bottom {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            position: relative;
+            z-index: 1;
+        }
+        .vc-meta {
+            min-width: 0;
+            padding-right: 6px;
+        }
+        .vc-dates {
+            display: flex;
+            gap: 10px;
+            font-size: 7px;
+            text-transform: uppercase;
+            opacity: 0.78;
+            line-height: 1.2;
+        }
+        .vc-dates strong {
+            display: block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 8px;
+            opacity: 1;
+        }
+        .vc-holder {
+            margin-top: 3px;
+            font-size: 8px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        @media (min-width: 640px) {
+            .vc-dates { font-size: 8px; }
+            .vc-dates strong { font-size: 9px; }
+            .vc-holder { font-size: 9px; }
+        }
+        .mc-circles {
+            display: flex;
+            align-items: center;
+        }
+        .mc-circles span {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .mc-circles span:first-child { background: #eb001b; }
+        .mc-circles span:last-child { background: #f79e1b; margin-left: -6px; opacity: 0.9; }
+        .net-text {
+            font-style: italic;
+            font-weight: 900;
+            font-size: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        /* Card Gradients */
+        .theme-purple { background: linear-gradient(135deg, #4338ca 0%, #6366f1 42%, #7c3aed 78%, #312e81 100%); }
+        .theme-gold { background: linear-gradient(135deg, #f5e29f 0%, #d4af37 45%, #9f7922 85%, #e5c663 100%); }
+        .theme-black { background: linear-gradient(135deg, #27272a 0%, #09090b 55%, #18181b 100%); }
+        .theme-navy { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #334155 100%); }
+        .theme-crimson { background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 55%, #450a0a 100%); }
+        .theme-emerald { background: linear-gradient(135deg, #0f766e 0%, #059669 55%, #064e3b 100%); }
+        .theme-indigo { background: linear-gradient(135deg, #1e293b 0%, #3730a3 55%, #0f172a 100%); }
+        .theme-midnight { background: linear-gradient(135deg, #020617 0%, #1e3a8a 55%, #64748b 100%); }
+
+        /* Card Info & Buttons */
+        .card-net-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding: 0 2px;
+        }
+        .net-label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-light);
+        }
+        .rating-badge {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text);
+        }
+        .rating-badge span {
+            color: var(--crimson);
+        }
+        .card-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text);
+            margin-top: 2px;
+            padding: 0 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 6px;
+            margin-top: 10px;
+            padding: 10px 2px 0;
+            border-top: 1px solid #f1f5f9;
+        }
+        .meta-label {
+            display: block;
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+        }
+        .meta-val {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #334155;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .meta-val.balance {
+            color: var(--emerald);
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .card-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .btn-outline, .btn-primary {
+            padding: 9px 6px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        @media (min-width: 640px) {
+            .btn-outline, .btn-primary { font-size: 11px; padding: 10px 8px; }
+        }
+        .btn-outline {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        .btn-primary {
+            background: var(--crimson);
+            border: 1px solid var(--crimson);
+            color: #ffffff;
+            box-shadow: var(--shadow-red);
+        }
+        .btn-primary:hover {
+            background: var(--crimson-dark);
+        }
+        .btn-outline:active, .btn-primary:active {
+            transform: scale(0.96);
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 60px 16px;
+            color: var(--text-muted);
+        }
+        .empty-state.show { display: block; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal-box {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.28);
+            scrollbar-width: none;
+        }
+        .modal-box::-webkit-scrollbar { display: none; }
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close:hover { background: #e2e8f0; }
+
+        /* UPI Checkout Box */
+        .checkout-head {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .checkout-head h3 {
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--text);
+        }
+        .checkout-head p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .summary-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .summary-row .price { color: var(--crimson); font-size: 15px; }
+        .summary-sub {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .qr-panel {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .payee-name {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text);
+        }
+        .upi-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 6px 0 12px;
+        }
+        .upi-id {
+            background: #f1f5f9;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+        }
+        .copy-btn {
+            border: none;
+            background: #0f172a;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .copy-btn:hover { background: #334155; }
+        .qr-frame {
+            display: inline-flex;
+            padding: 8px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: #fff;
+            margin-bottom: 12px;
+        }
+        .qr-frame img {
+            width: 190px;
+            height: 190px;
+            display: block;
+            border-radius: 8px;
+        }
+        .qr-fallback {
+            width: 190px;
+            height: 190px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            border-radius: 8px;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 12px;
+        }
+        .upi-app-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 11px;
+            border-radius: 999px;
+            background: var(--emerald);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 800;
+            transition: opacity 0.2s ease;
+        }
+        .upi-app-btn:hover { opacity: 0.92; }
+        .field-group {
+            margin-bottom: 14px;
+        }
+        .field-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+        .field-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 14px;
+            font-weight: 700;
+            outline: none;
+        }
+        .field-group input:focus {
+            border-color: var(--crimson);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+        }
+        .field-error {
+            display: none;
+            color: var(--crimson);
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+        .field-error.show { display: block; }
+        .modal-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        /* Slide-over Orders Drawer */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(3px);
+            display: none;
+        }
+        .drawer-backdrop.show { display: block; }
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            z-index: 51;
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            background: var(--surface);
+            box-shadow: -10px 0 40px rgba(0, 0, 0, 0.18);
+            display: flex;
+            flex-direction: column;
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .drawer.show {
+            transform: translateX(0);
+        }
+        .drawer-head {
+            padding: 18px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .drawer-head h2 {
+            font-size: 18px;
+            font-weight: 900;
+        }
+        .drawer-head p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+        }
+        .order-item {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .order-item h4 { font-size: 14px; font-weight: 800; }
+        .order-net { font-size: 10px; font-weight: 800; color: var(--crimson); text-transform: uppercase; }
+        .order-meta { font-size: 11px; color: var(--text-muted); font-family: ui-monospace, monospace; margin-top: 2px; }
+        .order-status { font-size: 10px; font-weight: 800; color: #d97706; margin-top: 3px; }
+        .drawer-foot {
+            padding: 14px 20px;
+            border-top: 1px solid #f1f5f9;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .clear-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .clear-btn:hover { color: var(--crimson); }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translate(-50%, 16px);
+            z-index: 60;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 11px 20px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sticky Header -->
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="#" class="logo">DARKCARD<span>X</span></a>
+            <button id="openOrdersBtn" class="orders-btn" type="button">
+                <span>MY ORDERS</span>
+                <span id="orderCountBadge" class="order-badge">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Marketplace -->
+    <main class="container">
+        <section class="hero">
+            <h1>Choose Your <span>Premium Card</span></h1>
+            <p>Select from our curated collection of verified premium virtual cards.</p>
+        </section>
+
+        <!-- Category Filter Bar -->
+        <div class="bar-wrap">
+            <div class="pill-bar" id="filterBar">
+                <button type="button" class="filter-btn" data-filter="VISA">VISA <span class="count" id="countVISA">3</span></button>
+                <button type="button" class="filter-btn" data-filter="MASTER">MASTER <span class="count" id="countMASTER">3</span></button>
+                <button type="button" class="filter-btn" data-filter="RUPAY">RUPAY <span class="count" id="countRUPAY">2</span></button>
+                <button type="button" class="filter-btn active" data-filter="ALL">ALL</button>
+            </div>
+        </div>
+
+        <!-- Sort Bar -->
+        <div class="bar-wrap sort-bar-wrap">
+            <div class="pill-bar" id="sortBar">
+                <button type="button" class="sort-btn active" data-sort="default">↕ DEFAULT</button>
+                <button type="button" class="sort-btn" data-sort="low">↓ LOWEST PRICE</button>
+                <button type="button" class="sort-btn" data-sort="high">↑ HIGHEST PRICE</button>
+            </div>
+        </div>
+
+        <!-- Responsive Cards Grid -->
+        <section id="cardsGrid" class="cards-grid"></section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state">
+            <p>No cards found for this filter.</p>
+        </div>
+    </main>
+
+    <!-- DETAILS Modal -->
+    <div id="detailsModal" class="modal-overlay">
+        <div class="modal-box">
+            <button id="closeDetailsBtn" class="modal-close" type="button" aria-label="Close">&times;</button>
+            <div id="detailsCardPreview" style="margin-bottom:14px;"></div>
+            <div class="card-net-row" style="margin-top:0;">
+                <span id="detailsNetwork" class="net-label"></span>
+                <span id="detailsRating" class="rating-badge"></span>
+            </div>
+            <h2 id="detailsTitle" style="font-size:20px;font-weight:900;margin:4px 0 12px;"></h2>
+            <div class="summary-box">
+                <div class="meta-grid" style="margin-top:0;padding-top:0;border-top:none;">
+                    <div><span class="meta-label">Balance</span><span id="detailsBalance" class="meta-val balance"></span></div>
+                    <div><span class="meta-label">Holder</span><span id="detailsHolder" class="meta-val"></span></div>
+                    <div><span class="meta-label">Card Type</span><span id="detailsType" class="meta-val"></span></div>
+                    <div><span class="meta-label">Expiry</span><span id="detailsExpiry" class="meta-val"></span></div>
+                </div>
+            </div>
+            <button id="detailsBuyBtn" type="button" class="btn-primary" style="width:100%;padding:12px;font-size:13px;"></button>
+        </div>
+    </div>
+
+    <!-- UPI Checkout Modal -->
+    <div id="checkoutModal" class="modal-overlay">
+        <div class="modal-box">
+            <button id="closeCheckoutBtn" class="modal-close" type="button" aria-label="Close">&times;</button>
+            <div class="checkout-head">
+                <h3>Complete UPI Payment</h3>
+                <p>Scan QR or pay directly using any UPI app</p>
+            </div>
+
+            <div class="summary-box">
+                <div class="summary-row">
+                    <span id="checkoutBank"></span>
+                    <span id="checkoutPrice" class="price"></span>
+                </div>
+                <div class="summary-sub">
+                    <span id="checkoutNetwork"></span>
+                    <span id="checkoutBalance" style="color:var(--emerald);font-weight:700;"></span>
+                </div>
+            </div>
+
+            <div class="qr-panel">
+                <div class="payee-name">Pawan Kumar Sinha</div>
+                <div class="upi-row">
+                    <span class="upi-id" id="upiIdText">pawan221@fam</span>
+                    <button id="copyUpiBtn" class="copy-btn" type="button">Copy UPI ID</button>
+                </div>
+                <div class="qr-frame">
+                    <img id="upiQrImage" src="" alt="UPI QR Code">
+                    <div id="qrFallback" class="qr-fallback">
+                        <span>QR unavailable offline</span>
+                        <span style="margin-top:6px;color:#0f172a;">Pay to: pawan221@fam</span>
+                    </div>
+                </div>
+                <a id="payWithUpiLink" href="#" class="upi-app-btn">Pay with UPI App</a>
+            </div>
+
+            <div class="field-group">
+                <label for="utrInput">12-Digit UTR / Reference Number</label>
+                <input id="utrInput" type="text" inputmode="numeric" maxlength="12" placeholder="e.g. 435219876543">
+                <div id="utrError" class="field-error">Please enter a valid 12-digit UTR number.</div>
+            </div>
+
+            <div class="modal-actions">
+                <button id="cancelCheckoutBtn" type="button" class="btn-outline" style="padding:12px;font-size:12px;">CANCEL</button>
+                <button id="submitOrderBtn" type="button" class="btn-primary" style="padding:12px;font-size:12px;">Submit Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MY ORDERS Drawer -->
+    <div id="ordersBackdrop" class="drawer-backdrop"></div>
+    <aside id="ordersDrawer" class="drawer">
+        <div class="drawer-head">
+            <div>
+                <h2>My Orders</h2>
+                <p>Saved orders &amp; verification status</p>
+            </div>
+            <button id="closeOrdersBtn" class="modal-close" type="button" style="position:static;">&times;</button>
+        </div>
+        <div id="ordersList" class="drawer-body"></div>
+        <div class="drawer-foot">
+            <button id="clearOrdersBtn" class="clear-btn" type="button">Clear Orders</button>
+            <strong id="ordersTotal" style="font-size:14px;">Total: ₹0</strong>
+        </div>
+    </aside>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        (function () {
+            var UPI_ID = "pawan221@fam";
+            var UPI_NAME = "Pawan Kumar Sinha";
+            var STORAGE_KEY = "darkcardx_orders_v2";
+
+            var CARDS = [
+                { id: 1, bank: "UCO Bank", network: "RUPAY", filterKey: "RUPAY", rating: 4.9, balance: "₹30,000", holder: "Rohan Joshi", type: "Credit", expiry: "03/2029", last4: "1438", price: 2500, theme: "theme-purple", darkText: false },
+                { id: 2, bank: "Bank of America", network: "MASTERCARD", filterKey: "MASTER", rating: 4.9, balance: "₹42,000", holder: "James Wilson", type: "Credit", expiry: "01/2029", last4: "8110", price: 3499, theme: "theme-gold", darkText: true },
+                { id: 3, bank: "SBI", network: "RUPAY", filterKey: "RUPAY", rating: 4.8, balance: "₹55,000", holder: "Aarav Sharma", type: "Credit", expiry: "12/2027", last4: "8467", price: 4750, theme: "theme-black", darkText: false },
+                { id: 4, bank: "Citibank", network: "MASTERCARD", filterKey: "MASTER", rating: 4.8, balance: "₹72,000", holder: "Sarah Johnson", type: "Credit", expiry: "11/2027", last4: "2004", price: 5999, theme: "theme-navy", darkText: false },
+                { id: 5, bank: "HDFC Bank", network: "VISA", filterKey: "VISA", rating: 4.9, balance: "₹90,000", holder: "Vikram Patel", type: "Credit", expiry: "08/2028", last4: "5592", price: 7499, theme: "theme-crimson", darkText: false },
+                { id: 6, bank: "ICICI Bank", network: "VISA", filterKey: "VISA", rating: 4.7, balance: "₹1,15,000", holder: "Priya Nair", type: "Credit", expiry: "05/2029", last4: "7721", price: 8999, theme: "theme-emerald", darkText: false },
+                { id: 7, bank: "Axis Bank", network: "MASTERCARD", filterKey: "MASTER", rating: 4.8, balance: "₹1,42,000", holder: "Kabir Mehta", type: "Credit", expiry: "09/2028", last4: "6140", price: 10499, theme: "theme-indigo", darkText: false },
+                { id: 8, bank: "Chase Sapphire", network: "VISA", filterKey: "VISA", rating: 5.0, balance: "₹1,68,000", holder: "Ananya Verma", type: "Credit", expiry: "12/2029", last4: "3914", price: 12000, theme: "theme-midnight", darkText: false }
+            ];
+
+            var activeFilter = "ALL";
+            var activeSort = "default";
+            var selectedCard = null;
+            var toastTimer = null;
+
+            function loadOrders() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveOrders(list) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                } catch (e) {}
+            }
+
+            var orders = loadOrders();
+
+            function formatINR(num) {
+                return "₹" + Number(num).toLocaleString("en-IN");
+            }
+
+            function showToast(message) {
+                var toast = document.getElementById("toast");
+                toast.textContent = message;
+                toast.classList.add("show");
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toast.classList.remove("show");
+                }, 2600);
+            }
+
+            function networkLogoHTML(network) {
+                if (network === "MASTERCARD") {
+                    return '<div class="mc-circles"><span></span><span></span></div>';
+                }
+                if (network === "VISA") {
+                    return '<span class="net-text">VISA</span>';
+                }
+                return '<span class="net-text">RuPay</span>';
+            }
+
+            function cardVisualHTML(card) {
+                var cls = "virtual-card " + card.theme + (card.darkText ? " dark-text" : "");
+                return (
+                    '<div class="' + cls + '">' +
+                        '<div class="vc-top">' +
+                            '<span class="vc-bank">' + card.bank + '</span>' +
+                            '<span class="vc-type">' + card.type + '</span>' +
+                        '</div>' +
+                        '<div class="vc-mid">' +
+                            '<div class="emv-chip"></div>' +
+                        '</div>' +
+                        '<div class="vc-number">•••• •••• •••• ' + card.last4 + '</div>' +
+                        '<div class="vc-bottom">' +
+                            '<div class="vc-meta">' +
+                                '<div class="vc-dates">' +
+                                    '<span>Valid Thru<strong>' + card.expiry + '</strong></span>' +
+                                    '<span>CVV<strong>•••</strong></span>' +
+                                '</div>' +
+                                '<div class="vc-holder">' + card.holder + '</div>' +
+                            '</div>' +
+                            networkLogoHTML(card.network) +
+                        '</div>' +
+                    '</div>'
+                );
+            }
+
+            function updateCounts() {
+                var visa = 0, master = 0, rupay = 0;
+                for (var i = 0; i < CARDS.length; i++) {
+                    if (CARDS[i].filterKey === "VISA") visa++;
+                    else if (CARDS[i].filterKey === "MASTER") master++;
+                    else if (CARDS[i].filterKey === "RUPAY") rupay++;
+                }
+                document.getElementById("countVISA").textContent = visa;
+                document.getElementById("countMASTER").textContent = master;
+                document.getElementById("countRUPAY").textContent = rupay;
+            }
+
+            function renderGrid() {
+                var grid = document.getElementById("cardsGrid");
+                var empty = document.getElementById("emptyState");
+
+                var list = CARDS.filter(function (c) {
+                    return activeFilter === "ALL" || c.filterKey === activeFilter;
+                });
+
+                if (activeSort === "low") {
+                    list.sort(function (a, b) { return a.price - b.price; });
+                } else if (activeSort === "high") {
+                    list.sort(function (a, b) { return b.price - a.price; });
+                }
+
+                if (list.length === 0) {
+                    grid.innerHTML = "";
+                    empty.classList.add("show");
+                    return;
+                }
+                empty.classList.remove("show");
+
+                var html = "";
+                for (var i = 0; i < list.length; i++) {
+                    var c = list[i];
+                    html +=
+                        '<article class="product-card">' +
+                            cardVisualHTML(c) +
+                            '<div class="card-net-row">' +
+                                '<span class="net-label">' + c.network + '</span>' +
+                                '<span class="rating-badge"><span>★</span> ' + c.rating.toFixed(1) + '</span>' +
+                            '</div>' +
+                            '<h2 class="card-title">' + c.bank + '</h2>' +
+                            '<div class="meta-grid">' +
+                                '<div><span class="meta-label">Balance</span><span class="meta-val balance">' + c.balance + '</span></div>' +
+                                '<div><span class="meta-label">Holder</span><span class="meta-val">' + c.holder + '</span></div>' +
+                                '<div><span class="meta-label">Card Type</span><span class="meta-val">' + c.type + '</span></div>' +
+                                '<div><span class="meta-label">Expiry</span><span class="meta-val">' + c.expiry + '</span></div>' +
+                            '</div>' +
+                            '<div class="card-actions">' +
+                                '<button type="button" class="btn-outline js-details" data-id="' + c.id + '">DETAILS</button>' +
+                                '<button type="button" class="btn-primary js-buy" data-id="' + c.id + '">BUY ' + formatINR(c.price) + '</button>' +
+                            '</div>' +
+                        '</article>';
+                }
+                grid.innerHTML = html;
+            }
+
+            function findCard(id) {
+                var num = Number(id);
+                for (var i = 0; i < CARDS.length; i++) {
+                    if (CARDS[i].id === num) return CARDS[i];
+                }
+                return null;
+            }
+
+            function openDetails(card) {
+                if (!card) return;
+                selectedCard = card;
+                document.getElementById("detailsCardPreview").innerHTML = cardVisualHTML(card);
+                document.getElementById("detailsNetwork").textContent = card.network;
+                document.getElementById("detailsRating").innerHTML = '<span>★</span> ' + card.rating.toFixed(1);
+                document.getElementById("detailsTitle").textContent = card.bank;
+                document.getElementById("detailsBalance").textContent = card.balance;
+                document.getElementById("detailsHolder").textContent = card.holder;
+                document.getElementById("detailsType").textContent = card.type;
+                document.getElementById("detailsExpiry").textContent = card.expiry;
+                document.getElementById("detailsBuyBtn").textContent = "BUY " + formatINR(card.price);
+                document.getElementById("detailsModal").classList.add("show");
+            }
+
+            function closeDetails() {
+                document.getElementById("detailsModal").classList.remove("show");
+            }
+
+            function openCheckout(card) {
+                if (!card) return;
+                selectedCard = card;
+                closeDetails();
+
+                document.getElementById("checkoutBank").textContent = card.bank;
+                document.getElementById("checkoutPrice").textContent = formatINR(card.price);
+                document.getElementById("checkoutNetwork").textContent = card.network + " •••• " + card.last4;
+                document.getElementById("checkoutBalance").textContent = "Bal: " + card.balance;
+
+                var upiUri = "upi://pay?pa=" + encodeURIComponent(UPI_ID) + "&pn=" + encodeURIComponent(UPI_NAME) + "&am=" + card.price + "&cu=INR";
+                var qrImg = document.getElementById("upiQrImage");
+                var qrFallback = document.getElementById("qrFallback");
+                qrImg.style.display = "block";
+                qrFallback.style.display = "none";
+                qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(upiUri);
+                document.getElementById("payWithUpiLink").href = upiUri;
+
+                var utrInput = document.getElementById("utrInput");
+                utrInput.value = "";
+                document.getElementById("utrError").classList.remove("show");
+
+                document.getElementById("checkoutModal").classList.add("show");
+            }
+
+            function closeCheckout() {
+                document.getElementById("checkoutModal").classList.remove("show");
+            }
+
+            function renderOrders() {
+                var badge = document.getElementById("orderCountBadge");
+                var listEl = document.getElementById("ordersList");
+                var totalEl = document.getElementById("ordersTotal");
+
+                if (orders.length > 0) {
+                    badge.textContent = orders.length;
+                    badge.classList.add("show");
+                } else {
+                    badge.classList.remove("show");
+                }
+
+                if (orders.length === 0) {
+                    listEl.innerHTML = '<div style="text-align:center;padding:48px 16px;color:#64748b;"><strong>No orders yet</strong><p style="font-size:12px;margin-top:4px;">Click BUY on any card to place an order.</p></div>';
+                    totalEl.textContent = "Total: ₹0";
+                    return;
+                }
+
+                var total = 0;
+                var html = "";
+                for (var i = 0; i < orders.length; i++) {
+                    var o = orders[i];
+                    total += Number(o.price) || 0;
+                    html +=
+                        '<div class="order-item">' +
+                            '<div>' +
+                                '<div class="order-net">' + o.network + '</div>' +
+                                '<h4>' + o.bank + '</h4>' +
+                                '<div class="order-meta">UTR: ' + o.utr + '</div>' +
+                                '<div class="order-meta">' + o.date + '</div>' +
+                            '</div>' +
+                            '<div style="text-align:right;">' +
+                                '<strong style="font-size:14px;">' + formatINR(o.price) + '</strong>' +
+                                '<div class="order-status">' + o.status + '</div>' +
+                            '</div>' +
+                        '</div>';
+                }
+                listEl.innerHTML = html;
+                totalEl.textContent = "Total: " + formatINR(total);
+            }
+
+            function openOrders() {
+                renderOrders();
+                document.getElementById("ordersBackdrop").classList.add("show");
+                document.getElementById("ordersDrawer").classList.add("show");
+            }
+
+            function closeOrders() {
+                document.getElementById("ordersBackdrop").classList.remove("show");
+                document.getElementById("ordersDrawer").classList.remove("show");
+            }
+
+            // Initialize app on DOMContentLoaded
+            document.addEventListener("DOMContentLoaded", function () {
+                updateCounts();
+                renderGrid();
+                renderOrders();
+
+                // QR error fallback
+                document.getElementById("upiQrImage").addEventListener("error", function () {
+                    this.style.display = "none";
+                    document.getElementById("qrFallback").style.display = "flex";
+                });
+
+                // Card grid click delegation
+                document.getElementById("cardsGrid").addEventListener("click", function (e) {
+                    var detailsBtn = e.target.closest(".js-details");
+                    if (detailsBtn) {
+                        openDetails(findCard(detailsBtn.getAttribute("data-id")));
+                        return;
+                    }
+                    var buyBtn = e.target.closest(".js-buy");
+                    if (buyBtn) {
+                        openCheckout(findCard(buyBtn.getAttribute("data-id")));
+                    }
+                });
+
+                // Filter bar
+                document.getElementById("filterBar").addEventListener("click", function (e) {
+                    var btn = e.target.closest(".filter-btn");
+                    if (!btn) return;
+                    activeFilter = btn.getAttribute("data-filter");
+                    var allBtns = document.querySelectorAll(".filter-btn");
+                    for (var i = 0; i < allBtns.length; i++) allBtns[i].classList.remove("active");
+                    btn.classList.add("active");
+                    renderGrid();
+                });
+
+                // Sort bar
+                document.getElementById("sortBar").addEventListener("click", function (e) {
+                    var btn = e.target.closest(".sort-btn");
+                    if (!btn) return;
+                    activeSort = btn.getAttribute("data-sort");
+                    var allBtns = document.querySelectorAll(".sort-btn");
+                    for (var i = 0; i < allBtns.length; i++) allBtns[i].classList.remove("active");
+                    btn.classList.add("active");
+                    renderGrid();
+                });
+
+                // Details modal controls
+                document.getElementById("closeDetailsBtn").addEventListener("click", closeDetails);
+                document.getElementById("detailsModal").addEventListener("click", function (e) {
+                    if (e.target.id === "detailsModal") closeDetails();
+                });
+                document.getElementById("detailsBuyBtn").addEventListener("click", function () {
+                    if (selectedCard) openCheckout(selectedCard);
+                });
+
+                // Checkout modal controls
+                document.getElementById("closeCheckoutBtn").addEventListener("click", closeCheckout);
+                document.getElementById("cancelCheckoutBtn").addEventListener("click", closeCheckout);
+                document.getElementById("checkoutModal").addEventListener("click", function (e) {
+                    if (e.target.id === "checkoutModal") closeCheckout();
+                });
+
+                // Copy UPI ID
+                document.getElementById("copyUpiBtn").addEventListener("click", function () {
+                    var temp = document.createElement("input");
+                    temp.value = UPI_ID;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    temp.setSelectionRange(0, 99999);
+                    try {
+                        document.execCommand("copy");
+                        showToast("UPI ID copied: " + UPI_ID);
+                    } catch (err) {
+                        showToast("UPI ID: " + UPI_ID);
+                    }
+                    document.body.removeChild(temp);
+                });
+
+                // Numeric-only UTR input
+                var utrInput = document.getElementById("utrInput");
+                utrInput.addEventListener("input", function () {
+                    this.value = this.value.replace(/\D/g, "").slice(0, 12);
+                    if (this.value.length === 12) {
+                        document.getElementById("utrError").classList.remove("show");
+                    }
+                });
+
+                // Submit Order
+                document.getElementById("submitOrderBtn").addEventListener("click", function () {
+                    if (!selectedCard) return;
+                    var utr = utrInput.value.trim();
+                    if (!/^\d{12}$/.test(utr)) {
+                        document.getElementById("utrError").classList.add("show");
+                        utrInput.focus();
+                        return;
+                    }
+                    var now = new Date();
+                    orders.unshift({
+                        bank: selectedCard.bank,
+                        network: selectedCard.network,
+                        price: selectedCard.price,
+                        utr: utr,
+                        date: now.toLocaleDateString("en-IN") + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                        status: "Pending Verification"
+                    });
+                    saveOrders(orders);
+                    renderOrders();
+                    closeCheckout();
+                    showToast("Order submitted! UTR: " + utr);
+                });
+
+                // Orders drawer controls
+                document.getElementById("openOrdersBtn").addEventListener("click", openOrders);
+                document.getElementById("closeOrdersBtn").addEventListener("click", closeOrders);
+                document.getElementById("ordersBackdrop").addEventListener("click", closeOrders);
+                document.getElementById("clearOrdersBtn").addEventListener("click", function () {
+                    orders = [];
+                    saveOrders(orders);
+                    renderOrders();
+                    showToast("Orders cleared");
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
