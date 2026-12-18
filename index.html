@@ -939,19 +939,24 @@
             </div>
 
             <div class="qr-panel">
-                <div class="payee-name">DARKxCARDS</div>
+                <div class="payee-name" id="payeeNameText">DARKxCARDS</div>
                 <div class="upi-row">
-                    <span class="upi-id" id="upiIdText">DARKxPAYMENT</span>
+                    <span class="upi-id" id="upiIdText">millionaireparth1@fam</span>
                     <button id="copyUpiBtn" class="copy-btn" type="button">Copy UPI ID</button>
                 </div>
                 <div class="qr-frame">
                     <img id="upiQrImage" src="" alt="UPI QR Code">
                     <div id="qrFallback" class="qr-fallback">
                         <span>QR unavailable offline</span>
-                        <span style="margin-top:6px;color:#0f172a;">Pay to: pawan221@fam</span>
+                        <span id="qrFallbackUpi" style="margin-top:6px;color:#0f172a;">Pay to: millionaireparth1@fam</span>
                     </div>
                 </div>
                 <a id="payWithUpiLink" href="#" class="upi-app-btn">Pay with UPI App</a>
+            </div>
+
+            <div class="field-group">
+                <label for="emailInput">Email for Card Delivery (Optional)</label>
+                <input id="emailInput" type="email" placeholder="customer@example.com">
             </div>
 
             <div class="field-group">
@@ -987,8 +992,24 @@
     <!-- Toast -->
     <div id="toast" class="toast"></div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, doc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
         (function () {
+            var firebaseConfig = {
+                apiKey: "AIzaSyCd2mhbsBFUvDgb-wwuiYXAjFytymh2w4A",
+                authDomain: "darkcardx.firebaseapp.com",
+                projectId: "darkcardx",
+                storageBucket: "darkcardx.firebasestorage.app",
+                messagingSenderId: "301684443138",
+                appId: "1:301684443138:web:4535b8e533923ac2453f1b",
+                measurementId: "G-0VVRDQSC32"
+            };
+
+            var app = initializeApp(firebaseConfig);
+            var db = getFirestore(app);
+
             var UPI_ID = "millionaireparth1@fam";
             var UPI_NAME = "DARKxCARDS";
             var STORAGE_KEY = "darkcardx_orders_v2";
@@ -1024,15 +1045,14 @@
                 { id: 28, bank: "BNP Paribas", network: "VISA", filterKey: "VISA", rating: 4.8, balance: "$2,450", holder: "Camille Laurent", type: "Credit", expiry: "06/2029", last4: "5896", price: 8399, theme: "theme-purple", darkText: false },
                 { id: 29, bank: "UBS", network: "MASTERCARD", filterKey: "MASTER", rating: 5.0, balance: "$4,500", holder: "Julian Meyer", type: "Credit", expiry: "12/2030", last4: "3128", price: 13999, theme: "theme-black", darkText: false },
                 { id: 30, bank: "Emirates NBD", network: "VISA", filterKey: "VISA", rating: 5.0, balance: "$4,800", holder: "Tariq Al-Mansoor", type: "Credit", expiry: "12/2030", last4: "9991", price: 14999, theme: "theme-gold", darkText: true }
-            ];            try {
+            ];
+
+            try {
                 var savedCards = JSON.parse(localStorage.getItem("darkcardx_cards_v1") || "null");
                 if (Array.isArray(savedCards) && savedCards.length > 0) {
                     CARDS = savedCards;
                 }
             } catch (e) {}
-            
-                 
-            ;
 
             var activeFilter = "ALL";
             var activeSort = "default";
@@ -1068,6 +1088,25 @@
                 toastTimer = setTimeout(function () {
                     toast.classList.remove("show");
                 }, 2600);
+            }
+
+            function applyUpiDisplay() {
+                var upiEl = document.getElementById("upiIdText");
+                var fallbackEl = document.getElementById("qrFallbackUpi");
+                if (upiEl) upiEl.textContent = UPI_ID;
+                if (fallbackEl) fallbackEl.textContent = "Pay to: " + UPI_ID;
+            }
+
+            async function syncSiteSettings() {
+                try {
+                    var snap = await getDoc(doc(db, "settings", "site"));
+                    if (snap.exists()) {
+                        var data = snap.data();
+                        if (data.upi) UPI_ID = String(data.upi).trim();
+                        if (data.support) UPI_NAME = String(data.support).trim();
+                        applyUpiDisplay();
+                    }
+                } catch (e) {}
             }
 
             function networkLogoHTML(network) {
@@ -1197,6 +1236,7 @@
                 selectedCard = card;
                 closeDetails();
 
+                applyUpiDisplay();
                 document.getElementById("checkoutBank").textContent = card.bank;
                 document.getElementById("checkoutPrice").textContent = formatINR(card.price);
                 document.getElementById("checkoutNetwork").textContent = card.network + " •••• " + card.last4;
@@ -1273,11 +1313,12 @@
                 document.getElementById("ordersDrawer").classList.remove("show");
             }
 
-            // Initialize app on DOMContentLoaded
-            document.addEventListener("DOMContentLoaded", function () {
+            function initApp() {
+                applyUpiDisplay();
                 updateCounts();
                 renderGrid();
                 renderOrders();
+                syncSiteSettings();
 
                 // QR error fallback
                 document.getElementById("upiQrImage").addEventListener("error", function () {
@@ -1361,28 +1402,56 @@
                     }
                 });
 
-                // Submit Order
-                document.getElementById("submitOrderBtn").addEventListener("click", function () {
+                // Submit Order -> Firestore + localStorage
+                var submitBtn = document.getElementById("submitOrderBtn");
+                submitBtn.addEventListener("click", async function () {
                     if (!selectedCard) return;
                     var utr = utrInput.value.trim();
+                    var email = document.getElementById("emailInput").value.trim();
                     if (!/^\d{12}$/.test(utr)) {
                         document.getElementById("utrError").classList.add("show");
                         utrInput.focus();
                         return;
                     }
+
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Submitting...";
+
                     var now = new Date();
-                    orders.unshift({
-                        bank: selectedCard.bank,
-                        network: selectedCard.network,
-                        price: selectedCard.price,
-                        utr: utr,
-                        date: now.toLocaleDateString("en-IN") + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-                        status: "Pending Verification"
-                    });
-                    saveOrders(orders);
-                    renderOrders();
-                    closeCheckout();
-                    showToast("Order submitted! UTR: " + utr);
+                    var dateStr = now.toLocaleDateString("en-IN") + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                    var cardLabel = selectedCard.bank + " (" + selectedCard.network + " •••• " + selectedCard.last4 + ")";
+
+                    try {
+                        await addDoc(collection(db, "orders"), {
+                            email: email || "-",
+                            card: cardLabel,
+                            bank: selectedCard.bank,
+                            network: selectedCard.network,
+                            amount: Number(selectedCard.price),
+                            utr: utr,
+                            status: "pending",
+                            createdAt: serverTimestamp()
+                        });
+
+                        orders.unshift({
+                            bank: selectedCard.bank,
+                            network: selectedCard.network,
+                            price: selectedCard.price,
+                            utr: utr,
+                            date: dateStr,
+                            status: "Pending Verification"
+                        });
+                        saveOrders(orders);
+                        renderOrders();
+                        document.getElementById("emailInput").value = "";
+                        closeCheckout();
+                        showToast("Order submitted! UTR: " + utr);
+                    } catch (err) {
+                        showToast("Firestore error: rules check karein");
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = "Submit Order";
+                    }
                 });
 
                 // Orders drawer controls
@@ -1395,7 +1464,13 @@
                     renderOrders();
                     showToast("Orders cleared");
                 });
-            });
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initApp);
+            } else {
+                initApp();
+            }
         })();
     </script>
 </body>
